@@ -10,6 +10,7 @@ export default function SkillsEditor() {
     name: '',
     category: SKILL_CATEGORIES[1],
     proficiency: '',
+    published: true,
   });
 
   useEffect(() => {
@@ -71,11 +72,11 @@ export default function SkillsEditor() {
     });
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const cleaned = skills.filter((s) => s.name.trim());
-    const res = updateSection('skills', cleaned);
+    const res = await updateSection('skills', cleaned);
     if (res.ok) {
-      showToast('Skills saved successfully.', 'success');
+      showToast('Skills saved to database successfully.', 'success');
     } else {
       showToast(res.error || 'Could not save skills.', 'error');
     }
@@ -197,6 +198,14 @@ export default function SkillsEditor() {
               </div>
 
               <div className="admin-action-row">
+                <label className="field-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <input
+                    type="checkbox"
+                    checked={skill.published !== false}
+                    onChange={(e) => handleUpdate(index, 'published', e.target.checked)}
+                  />
+                  Published
+                </label>
                 <button
                   type="button"
                   className="btn btn-ghost btn-icon"

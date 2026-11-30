@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 export function useTypewriter(words, { typingSpeed = 68, deletingSpeed = 38, pauseMs = 1700 } = {}) {
-  const safeWords = words && words.length > 0 ? words : ['Full Stack Developer'];
+  const safeWords = words && words.length > 0 ? words : ['Aspiring Software Developer'];
   const [wordIndex, setWordIndex] = useState(0);
   const [displayed, setDisplayed] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);

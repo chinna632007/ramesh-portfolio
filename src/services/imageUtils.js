@@ -3,9 +3,9 @@ const ALLOWED_PDF_TYPES = ['application/pdf'];
 const ALLOWED_CERT_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_PDF_TYPES];
 
 export const FILE_LIMITS = {
-  imageMaxBytes: 10 * 1024 * 1024, // 10 MB input before compression
-  pdfMaxBytes: 15 * 1024 * 1024, // 15 MB
-  certMaxBytes: 12 * 1024 * 1024, // 12 MB
+  imageMaxBytes: 3 * 1024 * 1024,
+  pdfMaxBytes: 3 * 1024 * 1024,
+  certMaxBytes: 3 * 1024 * 1024,
 };
 
 export function formatFileSize(bytes) {
@@ -26,7 +26,7 @@ export function validateImageFile(file) {
   if (file.size > FILE_LIMITS.imageMaxBytes) {
     return {
       valid: false,
-      error: `Image is too large (${formatFileSize(file.size)}). Maximum allowed size is 10 MB.`,
+      error: `Image is too large (${formatFileSize(file.size)}). Maximum allowed size is 3 MB.`,
     };
   }
   return { valid: true };
@@ -41,7 +41,7 @@ export function validatePdfFile(file) {
   if (file.size > FILE_LIMITS.pdfMaxBytes) {
     return {
       valid: false,
-      error: `PDF file is too large (${formatFileSize(file.size)}). Maximum allowed size is 15 MB.`,
+      error: `PDF file is too large (${formatFileSize(file.size)}). Maximum allowed size is 3 MB.`,
     };
   }
   return { valid: true };
@@ -59,7 +59,7 @@ export function validateCertificateFile(file) {
   if (file.size > FILE_LIMITS.certMaxBytes) {
     return {
       valid: false,
-      error: `File is too large (${formatFileSize(file.size)}). Maximum allowed size is 12 MB.`,
+      error: `File is too large (${formatFileSize(file.size)}). Maximum allowed size is 3 MB.`,
     };
   }
   return { valid: true };

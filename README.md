@@ -1,179 +1,139 @@
-# RAMESH.DEV — Personal Portfolio of Dasari Ramesh
+# RAMESH.DEV — Full-Stack Portfolio & In-Place Live Customization System
 
-A dark-themed, responsive personal developer portfolio built with **React**, **Vite**, **React Router**, **Framer Motion**, and **Lucide React**, featuring a private frontend-only customization dashboard at `/admin` powered by **LocalStorage** and **IndexedDB**.
+A high-performance React 19 + Vite portfolio for Dasari Ramesh with smooth motion animations, interactive theme customizer, in-place live visual editing, owner authentication, Vercel serverless API handlers, MongoDB Atlas persistence, and Vercel Blob durable storage.
 
----
+## Features & Architecture
 
-## Key Features
-
-- **Dark-Only Developer Aesthetic**: Deep obsidian and charcoal surfaces, refined violet accents, semantic typography (`Plus Jakarta Sans`, `Inter`, `JetBrains Mono`), subtle ambient background motion, and `prefers-reduced-motion` support.
-- **Resume-Backed Sections**:
-  - Sticky Navigation with smooth scrolling, active section indicator, and mobile drawer menu
-  - Hero Section with animated typing titles, profile photo/monogram placeholder, and quick actions
-  - About Me & Career Objective
-  - Categorized Technical & Soft Skills (no invented percentages; optional editable proficiency)
-  - Featured Projects verified directly against GitHub repositories (with **Smart Polling Booth Allocation System** featured first)
-  - Internship Experience (National Informatics Centre — NIC, 6 Months)
-  - Education Timeline (Diploma in Computer Engineering at Andhra Polytechnic, Kakinada & SSC)
-  - Certifications & Achievements (with attachable certificate image/PDF modal viewer)
-  - Resume Preview & Download + honest **ATS-Friendly Resume** guide
-  - Contact Section with one-click Copy Email, configurable phone visibility, and honest `mailto:` email draft composer
-- **Private Customization Dashboard (`/admin`)**:
-  - Hidden from public navigation; protected by a user-configured local SHA-256 passcode (no hardcoded passwords in source code)
-  - Edit profile, bio, contact links, skills (add/edit/delete/reorder), projects (add/edit/delete/reorder/featured toggle), experience, education, certifications, hero text, and section visibility
-  - Upload & compress profile photo, project screenshots, certificate images/PDFs, and PDF resumes stored in browser **IndexedDB**
-  - Validated **JSON Export / Import** and **Restore Defaults**
-
----
-
-## Verified Project Repositories
-
-| Project | Repositories | Live Demo |
-| --- | --- | --- |
-| **Smart Polling Booth Allocation System** *(Featured)* | [election-frontend](https://github.com/chinna632007/election-frontend) · [election-backend](https://github.com/chinna632007/election-backend) · [polling-officer](https://github.com/chinna632007/polling-officer) *(earlier full-stack version)* | Coming Soon |
-| **Digital Document Wallet (DocuVault)** | [vault-frontend](https://github.com/chinna632007/vault-frontend) · [vault-backend](https://github.com/chinna632007/vault-backend) | [vault-frontend-ten-nu.vercel.app](https://vault-frontend-ten-nu.vercel.app) |
-| **East Godavari Tourism Website** | [tourism](https://github.com/chinna632007/tourism) | Coming Soon |
-
----
-
-## Project Structure
-
-```text
-portfolio/
-├── public/
-│   ├── images/
-│   │   ├── project-polling.svg
-│   │   ├── project-vault.svg
-│   │   └── project-tourism.svg
-│   └── favicon.svg
-├── src/
-│   ├── admin/
-│   │   ├── CertificationsEditor.jsx
-│   │   ├── DashboardOverview.jsx
-│   │   ├── EducationEditor.jsx
-│   │   ├── ExperienceEditor.jsx
-│   │   ├── ProfileEditor.jsx
-│   │   ├── ProjectsEditor.jsx
-│   │   ├── ResumeManager.jsx
-│   │   ├── SettingsEditor.jsx
-│   │   └── SkillsEditor.jsx
-│   ├── components/
-│   │   ├── About.jsx
-│   │   ├── Certifications.jsx
-│   │   ├── Contact.jsx
-│   │   ├── Education.jsx
-│   │   ├── Experience.jsx
-│   │   ├── Footer.jsx
-│   │   ├── Hero.jsx
-│   │   ├── Navbar.jsx
-│   │   ├── Projects.jsx
-│   │   ├── Resume.jsx
-│   │   ├── Reveal.jsx
-│   │   ├── Skills.jsx
-│   │   └── Toast.jsx
-│   ├── context/
-│   │   └── PortfolioContext.jsx
-│   ├── data/
-│   │   └── defaultPortfolioData.js
-│   ├── hooks/
-│   │   ├── useActiveSection.js
-│   │   └── useTypewriter.js
-│   ├── pages/
-│   │   ├── AdminDashboard.jsx
-│   │   ├── AdminLogin.jsx
-│   │   ├── Home.jsx
-│   │   └── NotFound.jsx
-│   ├── services/
-│   │   ├── auth.js
-│   │   ├── imageUtils.js
-│   │   ├── indexedDB.js
-│   │   └── storage.js
-│   ├── styles/
-│   │   ├── admin.css
-│   │   └── global.css
-│   ├── App.jsx
-│   └── main.jsx
-├── .gitignore
-├── index.html
-├── package.json
-├── vercel.json
-└── vite.config.js
-```
-
----
+- **Public Portfolio**:
+  - Full-stack sections: Hero, About, Technical Skills, Featured Projects (Smart Polling Booth System featured first), Internship Experience (NIC 6 Months), Education (Andhra Polytechnic 93%+, Gulmohar High School 93.66%), Certifications, Resume, and Contact.
+  - Smooth moving animations: 2D interactive canvas constellation particles, fixed top scroll progress beam, floating 3D glassmorphic stat badges, rotating conic gradient avatar aura, and beacon radar ripple effects on timeline nodes.
+  - 6 curated accent theme presets (Amethyst Violet, Electric Cyan, Cyber Emerald, Royal Indigo, Hyper Rose, Solar Amber) with instant CSS variable re-theming.
+- **In-Place Live Portfolio Customizer & Owner Authentication**:
+  - Click **"Edit Portfolio"** in the Navbar or in the Customizer Drawer.
+  - Prominent verification modal displays the owner credentials:
+    - **Email**: `dasariramesh372007@gmail.com`
+    - **Username**: `ramesh`
+    - **Default Password**: `Ramesh@2025`
+    - **Auto-Fill Button**: 1-click credential insertion into the form.
+  - Once verified, the entire portfolio transforms into an **interactive editable form**:
+    - Inline editing for titles, greetings, introductions, bio paragraphs, and meta headlines.
+    - Direct profile photo upload, preview, and removal right on the avatar container.
+    - Inline skill addition and deletion.
+    - Inline project editing (titles, descriptions, repo URLs, tech tags) and project creation.
+    - Top pinned Live Editor bar to **Save All Changes directly to MongoDB**, toggle preview view, or revert draft edits.
+- **Admin Dashboard (`/admin`)**:
+  - Comprehensive tabbed dashboard for deep site configuration, visibility toggles, backup export/import, and database status.
+- **Serverless API (`api/`)**:
+  - `GET /api/portfolio`: Public read serving database or seed defaults.
+  - `PUT /api/portfolio`: Server-verified owner mutation with schema sanitization.
+  - `POST /api/upload`: Server-verified durable image & resume file uploads.
+  - `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`: Rate-limited, signed HTTP-only cookies, fail-closed access control.
 
 ## Local Development
 
-```bash
-# 1. Install dependencies
-npm install
+1. Install dependencies:
+   ```sh
+   npm install
+   ```
+2. Start the local development server (with built-in API middleware):
+   ```sh
+   npm run dev
+   ```
+   Open `http://localhost:5173`.
+3. Test and build:
+   ```sh
+   npm run build
+   node tests/test_server_and_portfolio.mjs
+   ```
 
-# 2. Start the development server
-npm run dev
+## Production Deployment to Vercel
 
-# 3. Build for production
+1. Import this repository into Vercel with the Vite preset.
+2. In **Vercel → Project Settings → Environment Variables**, add:
+   - `OWNER_USERNAME=ramesh`
+   - `OWNER_EMAIL=dasariramesh372007@gmail.com`
+   - `OWNER_PASSWORD_HASH=<scrypt-hash>` (or `OWNER_PASSWORD=Ramesh@2025`)
+   - `SESSION_SECRET=<32-character-random-secret>`
+   - `MONGODB_URI=mongodb+srv://...` (MongoDB Atlas connection string)
+   - `BLOB_READ_WRITE_TOKEN=...` (Vercel Blob store token)
+3. Deploy! The application will automatically serve public visitors with zero exposed dashboard controls, while providing full customization when unlocked by the owner.
+
+## Project layout
+
+- `src/components/` — public portfolio sections and reusable UI.
+- `src/data/defaultPortfolioData.js` — editable seed content, aligned to the supplied resume.
+- `src/admin/` and `src/pages/AdminDashboard.jsx` — owner-only content editors.
+- `api/` — Vercel API handlers and their auth, persistence, and storage helpers.
+- `vite.config.js` — local Vite API middleware.
+- `vercel.json` — SPA fallback; `/api/*` remains handled by Vercel Functions.
+
+## Local development
+
+1. Install dependencies with `npm install`.
+2. Copy `.env.example` to `.env.local` and set the variables described below. The dashboard intentionally has no default username, password, or signing secret.
+3. Run `npm run dev`, then open `http://localhost:5173`.
+4. Run `npm run build` to create the production bundle. The local API middleware is provided by `vite.config.js`; production APIs run as Vercel Functions.
+
+You can generate an owner password and its salted scrypt hash locally with Node.js. Save the generated password in a password manager and put only the hash in `OWNER_PASSWORD_HASH`:
+
+```sh
+node --input-type=module -e "import crypto from 'node:crypto'; const password = crypto.randomBytes(24).toString('base64url'); const salt = crypto.randomBytes(16).toString('hex'); const hash = crypto.scryptSync(password, salt, 64).toString('hex'); console.log('Owner password (save it now):', password); console.log('OWNER_PASSWORD_HASH=' + salt + ':' + hash);"
+```
+
+Generate a separate session signing secret:
+
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+### Environment variables
+
+Set these in local `.env.local` and in **Vercel → Project → Settings → Environment Variables**. Never use `VITE_` prefixes for secrets.
+
+| Variable | Required | Purpose |
+| --- | --- | --- |
+| `OWNER_USERNAME` | One of username/email | Owner identity accepted at sign-in. |
+| `OWNER_EMAIL` | One of username/email | Alternate owner identity accepted at sign-in. |
+| `OWNER_PASSWORD_HASH` | Yes | Scrypt record formatted as a 32-character hex salt, colon, then 128-character hex hash. |
+| `SESSION_SECRET` | Yes | Random server-only secret, at least 32 characters, for signed HTTP-only sessions. |
+| `MONGODB_URI` | Yes for edits | MongoDB Atlas connection string used for durable portfolio data. |
+| `MONGODB_DB_NAME` | No | Database name; defaults to `ramesh_portfolio`. |
+| `BLOB_READ_WRITE_TOKEN` | Yes for uploads | Vercel Blob read/write token for public portfolio assets. |
+
+Authentication fails closed if the owner allowlist, scrypt hash, or session secret is missing or invalid. `OWNER_PASSWORD` may be used for local development only; production requires `OWNER_PASSWORD_HASH`.
+
+### Persistence and uploads
+
+Create a MongoDB Atlas database/user and allow the deployed Vercel application to connect. The first configured read initializes the `portfolio_data` collection with the seed content. Dashboard writes fail with an explicit error if MongoDB is unavailable; they are never reported as saved to memory.
+
+Create and connect a Vercel Blob store in the Vercel project to provision `BLOB_READ_WRITE_TOKEN`. Owner uploads are validated on both client and server, limited to 3 MB, checked against their file signatures, and saved as public objects so the portfolio can display them. Missing Blob configuration disables uploads rather than storing data URLs or temporary files.
+
+The supplied source resume contains personal details that are not needed on the public site (including date of birth, family details, and a full residential address). It is not copied into the public assets. Before uploading a PDF through the dashboard, prepare a public-safe copy that removes any details you do not want published.
+
+## Security and preview deployments
+
+- `/admin` is gated in the client by a server-verified session; all API mutations and asset operations also require owner authorization.
+- Sessions use signed `HttpOnly`, `SameSite=Lax` cookies (`Secure` in production). Mutations require a same-origin `Origin` header.
+- Login attempts have an in-process rate limit. Because Vercel Functions can scale across instances and cold starts, configure a Vercel Firewall rate-limit rule for `/api/auth/login` where available; the in-process limit is only an additional safeguard.
+- Set production credentials, database access, and Blob tokens for the **Production** environment only. Do not copy production secrets into untrusted Preview deployments. Without auth configuration, owner sign-in and protected writes are denied.
+- This custom password/session flow has no OAuth callback. Keep sign-in and dashboard activity on the same deployment origin and use HTTPS in production.
+
+## Vercel deployment checklist
+
+1. Import the existing GitHub repository into Vercel. Use the Vite preset, `npm run build`, and `dist` as the output directory.
+2. Add the owner identity, `OWNER_PASSWORD_HASH`, `SESSION_SECRET`, `MONGODB_URI`, and `MONGODB_DB_NAME` under **Production** environment variables. Add `BLOB_READ_WRITE_TOKEN` after connecting a Blob store.
+3. Keep secrets server-only (no `VITE_*` secret variables). Avoid enabling production credentials for untrusted Preview branches.
+4. Deploy and confirm the Vercel build succeeds. This project has no manual database migration; the API initializes its seed document on first configured read.
+5. On the deployed domain, verify the public sections and responsive layout, visit `/admin` and sign in, save an edit, reload to verify MongoDB persistence, upload/replace/remove an image and verify its public URL, then sign out.
+6. Confirm unauthenticated `PUT /api/portfolio` and `POST`/`DELETE /api/upload` requests are rejected. Verify the login rate-limit rule in Vercel Firewall if available.
+
+No deployment has been performed or verified as part of this repository change.
+
+## Checks
+
+```sh
 npm run build
-
-# 4. Preview the production build locally
-npm run preview
+node tests/test_server_and_portfolio.mjs
 ```
 
----
-
-## Customizing Your Portfolio (`/admin`)
-
-1. Start the site and navigate manually to `/admin`.
-2. On your first visit, create your personal local passcode (stored hashed in browser `localStorage`; never committed to Git).
-3. Edit profile details, upload a profile photo, upload your `my_resume.pdf`, manage skills/projects/education/experience/certifications, or toggle section visibility.
-
-### Attaching Your Default Resume for All Visitors
-
-To make your resume PDF immediately downloadable for every visitor on Vercel:
-1. Copy your original `my_resume.pdf` into `public/default-resume.pdf`.
-2. Commit and push to GitHub.
-
-### Important Frontend-Only Limitations
-
-- **Browser-Local Storage**: Because this project has no backend or database, changes made in `/admin` are saved only inside your browser (`LocalStorage` and `IndexedDB`). To publish updated text/projects to all visitors on Vercel, use **Export Portfolio Data (JSON)** in `/admin`, update `src/data/defaultPortfolioData.js`, and push to GitHub.
-- **Client-Side Passcode**: The `/admin` passcode is for personal convenience only and is not strong server-side security. Anyone inspecting client-side code or browser storage can bypass it. Do not store private credentials or secrets in the dashboard.
-- **Contact Form**: Uses an honest `mailto:` draft composer that opens the visitor's email client instead of pretending to send emails from a backend.
-
----
-
-## Pushing to GitHub (`ramesh-portfolio`)
-
-> **Tip**: Check existing remotes first (`git remote -v`) before adding or pushing.
-
-```bash
-# 1. Initialize Git in the project folder
-git init
-
-# 2. Stage all files (node_modules and .env are ignored via .gitignore)
-git add .
-
-# 3. Create your initial commit
-git commit -m "Build RAMESH.DEV personal portfolio with local admin dashboard"
-
-# 4. Rename default branch to main
-git branch -M main
-
-# 5. Create an empty repository named "ramesh-portfolio" on https://github.com/chinna632007
-#    Then connect it as origin:
-git remote add origin https://github.com/chinna632007/ramesh-portfolio.git
-
-# 6. Push to GitHub
-git push -u origin main
-```
-
----
-
-## Deploying to Vercel
-
-1. Go to [vercel.com](https://vercel.com) and sign in with your GitHub account (`chinna632007`).
-2. Click **Add New… → Project** and import the `ramesh-portfolio` repository.
-3. Verify the detected settings:
-   - **Framework Preset**: `Vite`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-4. Click **Deploy**. `vercel.json` is already configured with SPA rewrites so `/admin` and direct route refreshes work cleanly.
-5. Once finished, Vercel provides your live production URL (e.g., `https://ramesh-portfolio.vercel.app`), and every future push to `main` redeploys automatically.
+There is no configured lint or test script in `package.json`; the API/portfolio test file can be run directly with Node.js.

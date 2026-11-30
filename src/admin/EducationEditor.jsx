@@ -60,6 +60,7 @@ export default function EducationEditor() {
         statusOrYear: '',
         summaryScore: '',
         details: [],
+        published: true,
       },
     ]);
   };
@@ -68,7 +69,7 @@ export default function EducationEditor() {
     setItems((prev) => prev.filter((_, idx) => idx !== index));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const cleaned = items
       .map((edu) => ({
         ...edu,
@@ -82,9 +83,9 @@ export default function EducationEditor() {
       }))
       .filter((edu) => edu.degree || edu.institution);
 
-    const res = updateSection('education', cleaned);
+    const res = await updateSection('education', cleaned);
     if (res.ok) {
-      showToast('Education details saved.', 'success');
+      showToast('Education details saved to database.', 'success');
     } else {
       showToast(res.error || 'Could not save education.', 'error');
     }
@@ -126,6 +127,14 @@ export default function EducationEditor() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
               <strong style={{ color: 'var(--accent-soft)' }}>Entry #{index + 1}</strong>
+              <label className="field-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <input
+                  type="checkbox"
+                  checked={edu.published !== false}
+                  onChange={(e) => updateItem(index, 'published', e.target.checked)}
+                />
+                Published
+              </label>
               <button
                 type="button"
                 className="btn btn-danger btn-sm"

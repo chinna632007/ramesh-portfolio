@@ -4,10 +4,10 @@ import { usePortfolio } from '../context/PortfolioContext';
 import Reveal from './Reveal';
 
 export default function Certifications() {
-  const { data, mediaMap } = usePortfolio();
+  const { data } = usePortfolio();
   const [viewingCert, setViewingCert] = useState(null);
 
-  const certifications = data.certifications || [];
+  const certifications = (data.certifications || []).filter((item) => item.published !== false);
 
   return (
     <section id="certifications" className="section">
@@ -24,11 +24,11 @@ export default function Certifications() {
 
         <div className="cert-grid">
           {certifications.map((cert, idx) => {
-            const mediaEntry = cert.fileId ? mediaMap[cert.fileId] : null;
+            const certUrl = cert.fileUrl || cert.url || null;
             const isPdf =
-              mediaEntry?.type === 'application/pdf' ||
               cert.fileType === 'application/pdf' ||
-              (cert.fileName || '').toLowerCase().endsWith('.pdf');
+              (cert.fileName || '').toLowerCase().endsWith('.pdf') ||
+              (typeof certUrl === 'string' && certUrl.toLowerCase().includes('.pdf'));
 
             return (
               <Reveal key={cert.id} delay={idx * 0.06}>
@@ -39,7 +39,7 @@ export default function Certifications() {
                   <h3 className="cert-title">{cert.title}</h3>
                   <p className="cert-desc">{cert.description}</p>
 
-                  {mediaEntry?.url && (
+                  {certUrl && (
                     <div style={{ marginTop: 'auto', paddingTop: 6 }}>
                       <button
                         type="button"
@@ -47,7 +47,7 @@ export default function Certifications() {
                         onClick={() =>
                           setViewingCert({
                             title: cert.title,
-                            url: mediaEntry.url,
+                            url: certUrl,
                             isPdf,
                           })
                         }

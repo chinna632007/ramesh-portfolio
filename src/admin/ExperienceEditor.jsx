@@ -26,6 +26,7 @@ export default function ExperienceEditor() {
         duration: '',
         technologies: [],
         highlights: [],
+        published: true,
       },
     ]);
   };
@@ -34,7 +35,7 @@ export default function ExperienceEditor() {
     setItems((prev) => prev.filter((_, idx) => idx !== index));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const cleaned = items
       .map((item) => ({
         ...item,
@@ -46,9 +47,9 @@ export default function ExperienceEditor() {
       }))
       .filter((item) => item.organization || item.position);
 
-    const res = updateSection('experience', cleaned);
+    const res = await updateSection('experience', cleaned);
     if (res.ok) {
-      showToast('Experience details saved.', 'success');
+      showToast('Experience details saved to database.', 'success');
     } else {
       showToast(res.error || 'Could not save experience.', 'error');
     }
@@ -90,6 +91,14 @@ export default function ExperienceEditor() {
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong style={{ color: 'var(--accent-soft)' }}>Experience #{index + 1}</strong>
+              <label className="field-label" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <input
+                  type="checkbox"
+                  checked={item.published !== false}
+                  onChange={(e) => updateItem(index, 'published', e.target.checked)}
+                />
+                Published
+              </label>
               <button
                 type="button"
                 className="btn btn-danger btn-sm"

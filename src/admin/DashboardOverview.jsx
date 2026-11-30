@@ -1,31 +1,34 @@
 import {
-  AlertTriangle,
   Award,
   Briefcase,
+  CheckCircle2,
   Code2,
+  Database,
   FileText,
   FolderKanban,
   GraduationCap,
+  HardDrive,
   Info,
+  Lock,
   Settings,
   User,
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 
 export default function DashboardOverview({ onNavigate }) {
-  const { data, mediaMap, resumeInfo } = usePortfolio();
-  const hasPhoto = Boolean(data.profile.profileImageId && mediaMap[data.profile.profileImageId]);
+  const { data, systemStatus, resumeInfo } = usePortfolio();
+  const hasPhoto = Boolean(data.profile.profileImageUrl || data.profile.imageUrl);
 
   const stats = [
-    { label: 'Projects', value: data.projects.length, tab: 'projects' },
-    { label: 'Skills', value: data.skills.length, tab: 'skills' },
-    { label: 'Certifications', value: data.certifications.length, tab: 'certifications' },
+    { label: 'Projects', value: (data.projects || []).length, tab: 'projects' },
+    { label: 'Skills', value: (data.skills || []).length, tab: 'skills' },
+    { label: 'Certifications', value: (data.certifications || []).length, tab: 'certifications' },
     {
       label: 'Resume PDF',
       value: resumeInfo.available
         ? resumeInfo.source === 'uploaded'
-          ? 'Uploaded'
-          : 'Default'
+          ? 'Uploaded URL'
+          : 'Default Public'
         : 'Not Set',
       tab: 'resume',
     },
@@ -39,11 +42,55 @@ export default function DashboardOverview({ onNavigate }) {
     { id: 'experience', label: 'Internship Experience', desc: 'Update NIC internship or add new roles', icon: Briefcase },
     { id: 'education', label: 'Education & Marks', desc: 'Manage Diploma semesters & SSC details', icon: GraduationCap },
     { id: 'certifications', label: 'Certifications', desc: 'Edit achievements & attach certificate images/PDFs', icon: Award },
-    { id: 'settings', label: 'Settings, Backup & Reset', desc: 'Hero text, section toggles, JSON export/import & passcode', icon: Settings },
+    { id: 'settings', label: 'Settings & Database', desc: 'Hero text, section toggles, DB connection & backup', icon: Settings },
   ];
+
+  const dbConnected = systemStatus?.dbConnected;
+  const blobConfigured = systemStatus?.blobConfigured;
 
   return (
     <div>
+      {/* System Status Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14, marginBottom: 20 }}>
+        <div className="card admin-panel" style={{ padding: 18, marginBottom: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+            <Database size={18} color={dbConnected ? 'var(--success)' : 'var(--warning)'} />
+            <strong style={{ fontSize: '0.92rem' }}>Database Persistence</strong>
+          </div>
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            {dbConnected ? (
+              <span style={{ color: 'var(--success)' }}>Connected to MongoDB Atlas</span>
+            ) : (
+              <span>Using seed content only. Configure <code>MONGODB_URI</code> to save dashboard edits.</span>
+            )}
+          </div>
+        </div>
+
+        <div className="card admin-panel" style={{ padding: 18, marginBottom: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+            <HardDrive size={18} color={blobConfigured ? 'var(--success)' : 'var(--accent-light)'} />
+            <strong style={{ fontSize: '0.92rem' }}>Durable Object Storage</strong>
+          </div>
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            {blobConfigured ? (
+              <span style={{ color: 'var(--success)' }}>Vercel Blob Storage Active</span>
+            ) : (
+              <span>Uploads are disabled. Configure <code>BLOB_READ_WRITE_TOKEN</code> to enable durable uploads.</span>
+            )}
+          </div>
+        </div>
+
+        <div className="card admin-panel" style={{ padding: 18, marginBottom: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+            <Lock size={18} color="var(--success)" />
+            <strong style={{ fontSize: '0.92rem' }}>Server-Verified Security</strong>
+          </div>
+          <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            Protected with signed HTTP-only cookies, scrypt password verification, and server authorization allowlist.
+          </div>
+        </div>
+      </div>
+
       <div className="admin-stats-grid">
         {stats.map((stat) => (
           <button
@@ -68,7 +115,7 @@ export default function DashboardOverview({ onNavigate }) {
             </p>
           </div>
           <span className={`badge ${hasPhoto ? 'badge-success' : 'badge-muted'}`}>
-            {hasPhoto ? 'Custom Profile Photo Active' : 'Using Monogram Placeholder'}
+            {hasPhoto ? 'Custom Profile Photo Active' : 'Monogram Placeholder Active'}
           </span>
         </div>
 
@@ -97,29 +144,6 @@ export default function DashboardOverview({ onNavigate }) {
               </button>
             );
           })}
-        </div>
-      </div>
-
-      <div className="card admin-panel" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h2 className="admin-panel-title">Important Frontend-Only Architecture Notes</h2>
-
-        <div className="admin-alert admin-alert-info">
-          <Info size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-          <div>
-            <strong>Browser-Local Storage (LocalStorage + IndexedDB):</strong> Because this portfolio intentionally has no backend or database, edits made here are saved only in <em>this browser on this device</em>. Visitors opening your deployed Vercel URL will see the default data bundled in your repository.
-            <br />
-            <br />
-            <strong>How to publish changes to everyone:</strong> Open <em>Settings &amp; Backup</em> → click <strong>Export Portfolio Data</strong> → update{' '}
-            <code style={{ fontFamily: 'var(--font-mono)' }}>src/data/defaultPortfolioData.js</code> (and place any static resume at{' '}
-            <code style={{ fontFamily: 'var(--font-mono)' }}>public/default-resume.pdf</code>) → commit and push to GitHub so Vercel deploys the updated version globally.
-          </div>
-        </div>
-
-        <div className="admin-alert admin-alert-warning">
-          <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-          <div>
-            <strong>Client-Side Passcode Disclaimer:</strong> The dashboard passcode runs purely in browser JavaScript and LocalStorage for personal convenience. It is <strong>not</strong> strong server-side authentication and can be bypassed by inspecting client-side code or browser storage. Do not store sensitive secrets here.
-          </div>
         </div>
       </div>
     </div>

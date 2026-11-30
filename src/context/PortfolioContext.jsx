@@ -1,33 +1,45 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  clearStoredPortfolioData,
-  cloneDefaults,
-  loadPortfolioData,
-  savePortfolioData,
-} from '../services/storage';
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { defaultPortfolioData } from '../data/defaultPortfolioData.js';
+import { applyThemePreset } from '../data/themePresets.js';
 import {
-  clearAllMediaFiles,
-  deleteMediaFile,
-  listAllMediaFiles,
-  saveMediaFile,
-} from '../services/indexedDB';
+  fetchPortfolio,
+  savePortfolio,
+  checkAdminAuth,
+  logoutAdmin,
+} from '../services/api.js';
 
 const PortfolioContext = createContext(null);
 
 export function PortfolioProvider({ children }) {
-  const [data, setData] = useState(() => loadPortfolioData());
-  const [mediaMap, setMediaMap] = useState({});
-  const [defaultResumeAvailable, setDefaultResumeAvailable] = useState(false);
+  const [data, setData] = useState(defaultPortfolioData);
+  const [loading, setLoading] = useState(true);
+  const [systemStatus, setSystemStatus] = useState(null);
+  const [adminUser, setAdminUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
-  const mediaUrlsRef = useRef({});
+
+  // In-place live editor state
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const showToast = useCallback((message, type = 'success') => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({ id: Date.now(), message, type });
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
-    }, 3600);
+    }, 4500);
   }, []);
 
   const dismissToast = useCallback(() => {
@@ -42,189 +54,267 @@ export function PortfolioProvider({ children }) {
     }
   }, [data?.settings?.siteTitle]);
 
-  // Hydrate media object URLs from IndexedDB on mount
+  // Apply theme preset dynamically
   useEffect(() => {
-    let active = true;
-    async function hydrateMedia() {
-      const files = await listAllMediaFiles();
-      if (!active) return;
-      const nextMap = {};
-      for (const item of files) {
-        if (item?.id && item?.blob) {
-          const url = URL.createObjectURL(item.blob);
-          nextMap[item.id] = {
-            url,
-            name: item.name,
-            type: item.type,
-            size: item.size,
-            updatedAt: item.updatedAt,
-          };
-        }
-      }
-      mediaUrlsRef.current = nextMap;
-      setMediaMap(nextMap);
+    try {
+      const saved = localStorage.getItem('ramesh_theme_accent');
+      const target = saved || data?.settings?.accentColor || 'violet';
+      applyThemePreset(target);
+    } catch {
+      applyThemePreset(data?.settings?.accentColor || 'violet');
     }
-    hydrateMedia();
+  }, [data?.settings?.accentColor]);
 
-    return () => {
-      active = false;
-      Object.values(mediaUrlsRef.current).forEach((entry) => {
-        if (entry?.url) URL.revokeObjectURL(entry.url);
-      });
-    };
-  }, []);
-
-  // Check if public/default-resume.pdf exists
+  // Reload owner-only fields after authentication; public reads omit hidden contact data.
   useEffect(() => {
     let active = true;
-    const defaultPath = data?.resume?.defaultPublicPath || '/default-resume.pdf';
-    async function checkDefaultResume() {
+    async function load() {
       try {
-        const res = await fetch(defaultPath, { method: 'HEAD' });
-        const contentType = res.headers.get('content-type') || '';
-        if (active) {
-          setDefaultResumeAvailable(res.ok && contentType.toLowerCase().includes('pdf'));
+        const res = await fetchPortfolio();
+        if (active && res.ok && res.data) {
+          setData(res.data);
+          if (res.meta) {
+            setSystemStatus((prev) => ({ ...prev, ...res.meta }));
+          }
         }
-      } catch {
-        if (active) setDefaultResumeAvailable(false);
+      } catch (err) {
+        console.warn('Could not load portfolio from API; using defaults:', err.message);
+      } finally {
+        if (active) setLoading(false);
       }
     }
-    checkDefaultResume();
+    load();
     return () => {
       active = false;
     };
-  }, [data?.resume?.defaultPublicPath]);
+  }, [adminUser]);
 
-  const updateFullData = useCallback((nextData) => {
-    const result = savePortfolioData(nextData);
-    if (result.ok) {
-      setData(result.data);
-      return { ok: true, data: result.data };
-    }
-    return result;
-  }, []);
-
-  const updateSection = useCallback((sectionKey, value) => {
-    let outcome = { ok: true };
-    setData((prev) => {
-      const next = { ...prev, [sectionKey]: value };
-      const res = savePortfolioData(next);
-      outcome = res;
-      return res.ok ? res.data : prev;
-    });
-    return outcome;
-  }, []);
-
-  const uploadMedia = useCallback(async (id, blob, metadata = {}) => {
-    const record = await saveMediaFile(id, blob, metadata);
-    const url = URL.createObjectURL(blob);
-    setMediaMap((prev) => {
-      if (prev[id]?.url) {
-        URL.revokeObjectURL(prev[id].url);
+  // Verify admin authentication state on mount
+  const refreshAuth = useCallback(async () => {
+    try {
+      const res = await checkAdminAuth();
+      if (res.authenticated) {
+        setAdminUser(res.user);
+        if (res.system) {
+          setSystemStatus((prev) => ({ ...prev, ...res.system }));
+        }
+        return { authenticated: true, user: res.user };
       }
-      const next = {
-        ...prev,
-        [id]: {
-          url,
-          name: record.name,
-          type: record.type,
-          size: record.size,
-          updatedAt: record.updatedAt,
-        },
-      };
-      mediaUrlsRef.current = next;
-      return next;
-    });
-    return { id, url, record };
-  }, []);
-
-  const removeMedia = useCallback(async (id) => {
-    if (!id) return;
-    await deleteMediaFile(id);
-    setMediaMap((prev) => {
-      if (!prev[id]) return prev;
-      if (prev[id].url) URL.revokeObjectURL(prev[id].url);
-      const next = { ...prev };
-      delete next[id];
-      mediaUrlsRef.current = next;
-      return next;
-    });
-  }, []);
-
-  const resetToDefaults = useCallback(async ({ clearMedia = true } = {}) => {
-    clearStoredPortfolioData();
-    if (clearMedia) {
-      await clearAllMediaFiles();
-      Object.values(mediaUrlsRef.current).forEach((entry) => {
-        if (entry?.url) URL.revokeObjectURL(entry.url);
-      });
-      mediaUrlsRef.current = {};
-      setMediaMap({});
+      setAdminUser(null);
+      return { authenticated: false };
+    } catch {
+      setAdminUser(null);
+      return { authenticated: false };
+    } finally {
+      setAuthChecked(true);
     }
-    const fresh = cloneDefaults();
-    setData(fresh);
-    return fresh;
   }, []);
+
+  useEffect(() => {
+    refreshAuth();
+  }, [refreshAuth]);
+
+  useEffect(() => {
+    const handleExpiredSession = () => {
+      setAdminUser(null);
+      setAuthChecked(true);
+      setIsEditMode(false);
+      showToast('Your owner session expired. Please sign in again.', 'error');
+    };
+    window.addEventListener('owner-session-expired', handleExpiredSession);
+    return () => window.removeEventListener('owner-session-expired', handleExpiredSession);
+  }, [showToast]);
+
+  const handleLogout = useCallback(async () => {
+    const result = await logoutAdmin();
+    if (!result.ok) {
+      showToast('Sign-out request failed. Please try again.', 'error');
+      return;
+    }
+    setAdminUser(null);
+    setIsEditMode(false);
+    setPreviewMode(false);
+    showToast('Signed out of customization mode.', 'info');
+  }, [showToast]);
+
+  const toggleEditMode = useCallback(() => {
+    if (isEditMode) {
+      handleLogout();
+    } else if (adminUser) {
+      setIsEditMode(true);
+    } else {
+      setLoginModalOpen(true);
+    }
+  }, [isEditMode, adminUser, handleLogout]);
+
+  const openLoginModal = useCallback(() => {
+    setLoginModalOpen(true);
+  }, []);
+
+  const closeLoginModal = useCallback(() => {
+    setLoginModalOpen(false);
+  }, []);
+
+  // Update in-memory portfolio data interactively (marks hasUnsavedChanges)
+  const updatePortfolioData = useCallback((updater) => {
+    setData((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
+      return next;
+    });
+    setHasUnsavedChanges(true);
+  }, []);
+
+  // Save full portfolio to database
+  const saveAllChanges = useCallback(async () => {
+    setIsSaving(true);
+    try {
+      const res = await savePortfolio(data);
+      if (res.ok) {
+        setData(res.data);
+        setHasUnsavedChanges(false);
+        showToast('All portfolio changes persisted to database!', 'success');
+        return { ok: true, data: res.data };
+      }
+      showToast(res.error || 'Failed to persist changes.', 'error');
+      return { ok: false, error: res.error };
+    } catch (err) {
+      showToast(err.message || 'Error saving portfolio.', 'error');
+      return { ok: false, error: err.message };
+    } finally {
+      setIsSaving(false);
+    }
+  }, [data, showToast]);
+
+  // Revert unsaved draft changes
+  const revertChanges = useCallback(async () => {
+    try {
+      const res = await fetchPortfolio();
+      if (res.ok && res.data) {
+        setData(res.data);
+        setHasUnsavedChanges(false);
+        showToast('Reverted to saved database state.', 'info');
+      }
+    } catch (err) {
+      showToast('Could not reload saved data.', 'error');
+    }
+  }, [showToast]);
+
+  const updateFullData = useCallback(
+    async (nextData) => {
+      const res = await savePortfolio(nextData);
+      if (res.ok) {
+        setData(res.data);
+        setHasUnsavedChanges(false);
+        showToast('Portfolio changes saved to database.', 'success');
+        return { ok: true, data: res.data };
+      }
+      showToast(res.error || 'Failed to save portfolio to database.', 'error');
+      return { ok: false, error: res.error };
+    },
+    [showToast]
+  );
+
+  const updateSection = useCallback(
+    async (sectionKey, value) => {
+      const nextData = {
+        ...data,
+        [sectionKey]: value,
+      };
+      const res = await savePortfolio(nextData);
+      if (res.ok) {
+        setData(res.data);
+        setHasUnsavedChanges(false);
+        showToast('Section changes saved.', 'success');
+        return { ok: true, data: res.data };
+      }
+      showToast(res.error || 'Failed to persist changes.', 'error');
+      return { ok: false, error: res.error };
+    },
+    [data, showToast]
+  );
 
   const resumeInfo = useMemo(() => {
-    const customId = data?.resume?.fileId;
-    const customEntry = customId ? mediaMap[customId] : null;
-    if (customEntry?.url) {
+    const defaultPath = data?.resume?.defaultPublicPath || '';
+    const customUrl = data?.resume?.fileUrl;
+
+    if (customUrl) {
       return {
         available: true,
         source: 'uploaded',
-        url: customEntry.url,
-        fileName: data.resume.fileName || customEntry.name || 'Dasari_Ramesh_Resume.pdf',
-        size: customEntry.size,
-        updatedAt: data.resume.updatedAt || customEntry.updatedAt,
+        url: customUrl,
+        fileName: data.resume.fileName || 'Dasari_Ramesh_Resume.pdf',
+        size: data.resume.fileSize || null,
+        updatedAt: data.resume.updatedAt || null,
       };
     }
-    if (defaultResumeAvailable) {
-      return {
-        available: true,
-        source: 'default',
-        url: data?.resume?.defaultPublicPath || '/default-resume.pdf',
-        fileName: 'Dasari_Ramesh_Resume.pdf',
-        size: null,
-        updatedAt: null,
-      };
-    }
+
     return {
-      available: false,
-      source: 'none',
-      url: null,
-      fileName: '',
+      available: Boolean(defaultPath),
+      source: defaultPath ? 'default' : 'none',
+      url: defaultPath,
+      fileName: 'Dasari_Ramesh_Resume.pdf',
       size: null,
       updatedAt: null,
     };
-  }, [data?.resume, mediaMap, defaultResumeAvailable]);
+  }, [data?.resume]);
 
   const value = useMemo(
     () => ({
       data,
-      mediaMap,
+      loading,
+      systemStatus,
+      adminUser,
+      authChecked,
       resumeInfo,
       toast,
       showToast,
       dismissToast,
       updateSection,
       updateFullData,
-      uploadMedia,
-      removeMedia,
-      resetToDefaults,
+      refreshAuth,
+      handleLogout,
+      setAdminUser,
+      // In-place live editor helpers
+      isEditMode,
+      setIsEditMode,
+      previewMode,
+      setPreviewMode,
+      loginModalOpen,
+      setLoginModalOpen,
+      openLoginModal,
+      closeLoginModal,
+      toggleEditMode,
+      hasUnsavedChanges,
+      isSaving,
+      updatePortfolioData,
+      saveAllChanges,
+      revertChanges,
     }),
     [
       data,
-      mediaMap,
+      loading,
+      systemStatus,
+      adminUser,
+      authChecked,
       resumeInfo,
       toast,
       showToast,
       dismissToast,
       updateSection,
       updateFullData,
-      uploadMedia,
-      removeMedia,
-      resetToDefaults,
+      refreshAuth,
+      handleLogout,
+      isEditMode,
+      previewMode,
+      loginModalOpen,
+      openLoginModal,
+      closeLoginModal,
+      toggleEditMode,
+      hasUnsavedChanges,
+      isSaving,
+      updatePortfolioData,
+      saveAllChanges,
+      revertChanges,
     ]
   );
 

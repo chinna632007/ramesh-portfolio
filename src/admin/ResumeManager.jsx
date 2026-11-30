@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react';
 import { Download, ExternalLink, FileText, Trash2, Upload } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { uploadProfilePhoto, removeProfilePhoto } from '../services/api';
 import { formatFileSize, validatePdfFile } from '../services/imageUtils';
 
-const RESUME_MEDIA_ID = 'uploaded-resume-pdf';
-
 export default function ResumeManager() {
-  const { data, resumeInfo, updateSection, uploadMedia, removeMedia, showToast } = usePortfolio();
+  const { data, resumeInfo, updateSection, showToast } = usePortfolio();
   const [uploading, setUploading] = useState(false);
   const inputRef = useRef(null);
 
@@ -23,33 +22,78 @@ export default function ResumeManager() {
 
     setUploading(true);
     try {
-      await uploadMedia(RESUME_MEDIA_ID, file, {
-        name: file.name,
-        type: 'application/pdf',
+      const oldResumeUrl = data.resume?.fileUrl;
+      const reader = new FileReader();
+      const base64Promise = new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
       });
-      updateSection('resume', {
+      reader.readAsDataURL(file);
+      const base64Data = await base64Promise;
+
+      const uploadRes = await uploadProfilePhoto({
+        imageBase64: base64Data,
+        mimeType: 'application/pdf',
+        filename: file.name,
+      });
+
+      if (!uploadRes.ok) {
+        showToast(uploadRes.error || 'Failed to upload PDF.', 'error');
+        return;
+      }
+
+      const updatedResume = {
         ...data.resume,
-        fileId: RESUME_MEDIA_ID,
+        fileUrl: uploadRes.url,
         fileName: file.name,
+        fileSize: file.size,
         updatedAt: new Date().toISOString(),
-      });
-      showToast(`Uploaded "${file.name}" to browser IndexedDB.`, 'success');
-    } catch {
-      showToast('Failed to store PDF resume in IndexedDB.', 'error');
+      };
+
+      const saveRes = await updateSection('resume', updatedResume);
+      if (!saveRes.ok) {
+        await removeProfilePhoto(uploadRes.url);
+        return;
+      }
+      const cleanup = oldResumeUrl
+        ? await removeProfilePhoto(oldResumeUrl)
+        : { ok: true };
+      showToast(
+        cleanup.ok
+          ? `Uploaded "${file.name}" to durable storage.`
+          : `Uploaded "${file.name}", but the previous file could not be deleted.`,
+        cleanup.ok ? 'success' : 'error'
+      );
+    } catch (err) {
+      showToast(`Upload failed: ${err.message}`, 'error');
     } finally {
       setUploading(false);
     }
   };
 
   const handleRemoveResume = async () => {
-    await removeMedia(RESUME_MEDIA_ID);
-    updateSection('resume', {
+    if (!window.confirm('Remove the uploaded public resume PDF?')) return;
+    const updatedResume = {
       ...data.resume,
-      fileId: null,
+      fileUrl: '',
       fileName: '',
+      fileSize: null,
       updatedAt: null,
-    });
-    showToast('Uploaded resume PDF removed.', 'info');
+    };
+    const saveRes = await updateSection('resume', updatedResume);
+    if (saveRes.ok) {
+      if (data.resume?.fileUrl) {
+        const removal = await removeProfilePhoto(data.resume.fileUrl);
+        showToast(
+          removal.ok
+            ? 'Custom uploaded resume PDF removed.'
+            : 'Resume removed from the portfolio, but its stored file could not be deleted.',
+          removal.ok ? 'info' : 'error'
+        );
+      } else {
+        showToast('Custom uploaded resume PDF removed.', 'info');
+      }
+    }
   };
 
   const handleDownload = () => {
@@ -68,15 +112,15 @@ export default function ResumeManager() {
         <div>
           <h2 className="admin-panel-title">Resume PDF Management</h2>
           <p style={{ margin: '4px 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-            Upload your PDF resume (max 15 MB) to preview and download it live on the public portfolio. Stored in IndexedDB so large PDFs stay reliable.
+            Upload a public-safe PDF resume (max 3 MB) to durable cloud storage.
           </p>
         </div>
         <span className={`badge ${resumeInfo.available ? 'badge-success' : 'badge-muted'}`}>
           {resumeInfo.source === 'uploaded'
-            ? 'Custom PDF Active'
+            ? 'Custom Cloud PDF Active'
             : resumeInfo.source === 'default'
-              ? 'Default Public PDF'
-              : 'No PDF Uploaded'}
+              ? 'Default Public PDF Active'
+              : 'No PDF Configured'}
         </span>
       </div>
 
@@ -98,7 +142,7 @@ export default function ResumeManager() {
           <Upload size={16} />
           <span>
             {uploading
-              ? 'Uploading...'
+              ? 'Uploading to storage...'
               : resumeInfo.source === 'uploaded'
                 ? 'Replace Resume PDF'
                 : 'Upload PDF Resume'}
@@ -140,7 +184,7 @@ export default function ResumeManager() {
           <div className="resume-preview-box">
             <iframe
               src={resumeInfo.url}
-              title="Uploaded Resume Preview"
+              title="Resume Preview"
               className="resume-iframe"
             />
           </div>
@@ -148,10 +192,9 @@ export default function ResumeManager() {
       ) : (
         <div className="resume-empty-box">
           <FileText size={32} color="var(--accent-light)" />
-          <strong>No Resume PDF Configured Yet</strong>
+          <strong>No Resume PDF Configured</strong>
           <p style={{ margin: 0, maxWidth: 460, fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-            Upload your <code style={{ fontFamily: 'var(--font-mono)' }}>my_resume.pdf</code> file here to test locally, or copy it to{' '}
-            <code style={{ fontFamily: 'var(--font-mono)' }}>public/default-resume.pdf</code> before deploying to Vercel so all visitors can view and download it.
+            Upload a public-safe resume PDF here after configuring Vercel Blob storage.
           </p>
         </div>
       )}

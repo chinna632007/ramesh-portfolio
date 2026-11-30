@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, Check, RotateCcw, Save, Trash2, Upload } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { compressImageFile, validateImageFile } from '../services/imageUtils';
-import { sanitizeUrl } from '../services/storage';
-
-const PROFILE_IMAGE_KEY = 'profile-avatar';
+import { uploadProfilePhoto, removeProfilePhoto } from '../services/api';
+import { validateImageFile } from '../services/imageUtils';
 
 export default function ProfileEditor() {
-  const { data, mediaMap, updateSection, uploadMedia, removeMedia, showToast } = usePortfolio();
+  const { data, updateSection, showToast } = usePortfolio();
   const [draft, setDraft] = useState(() => ({
     ...data.profile,
     aboutText: (data.profile.aboutParagraphs || []).join('\n\n'),
@@ -30,19 +28,19 @@ export default function ProfileEditor() {
     };
   }, [pendingPreviewUrl]);
 
-  const savedAvatarUrl = data.profile.profileImageId
-    ? mediaMap[data.profile.profileImageId]?.url
-    : null;
+  const currentPhotoUrl = draft.profileImageUrl || draft.imageUrl || null;
 
   const handleSelectPhoto = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+
     const check = validateImageFile(file);
     if (!check.valid) {
       showToast(check.error, 'error');
       return;
     }
+
     if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
     setPendingFile(file);
     setPendingPreviewUrl(URL.createObjectURL(file));
@@ -51,21 +49,53 @@ export default function ProfileEditor() {
   const handleConfirmPhotoUpload = async () => {
     if (!pendingFile) return;
     setUploadingPhoto(true);
+
     try {
-      const compressed = await compressImageFile(pendingFile, { maxDimension: 640, quality: 0.85 });
-      await uploadMedia(PROFILE_IMAGE_KEY, compressed, {
-        name: pendingFile.name,
-        type: compressed.type || pendingFile.type,
+      const reader = new FileReader();
+      const base64Promise = new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
       });
-      const updatedProfile = { ...data.profile, profileImageId: PROFILE_IMAGE_KEY };
-      updateSection('profile', updatedProfile);
-      setDraft((prev) => ({ ...prev, profileImageId: PROFILE_IMAGE_KEY }));
-      if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
-      setPendingFile(null);
-      setPendingPreviewUrl(null);
-      showToast('Profile image saved to browser storage.', 'success');
-    } catch {
-      showToast('Failed to save profile image.', 'error');
+      reader.readAsDataURL(pendingFile);
+      const base64Data = await base64Promise;
+
+      const uploadRes = await uploadProfilePhoto({
+        imageBase64: base64Data,
+        mimeType: pendingFile.type,
+        filename: pendingFile.name,
+      });
+
+      if (!uploadRes.ok) {
+        showToast(uploadRes.error || 'Photo upload failed', 'error');
+        return;
+      }
+
+      const updatedProfile = {
+        ...data.profile,
+        profileImageUrl: uploadRes.url,
+      };
+
+      const saveRes = await updateSection('profile', updatedProfile);
+      if (saveRes.ok) {
+        const oldPhotoUrl = currentPhotoUrl;
+        setDraft((prev) => ({ ...prev, profileImageUrl: uploadRes.url }));
+        if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
+        setPendingFile(null);
+        setPendingPreviewUrl(null);
+        const cleanup = oldPhotoUrl
+          ? await removeProfilePhoto(oldPhotoUrl)
+          : { ok: true };
+        showToast(
+          cleanup.ok
+            ? 'Profile image stored durably in Vercel Blob.'
+            : 'New profile image saved, but the previous file could not be deleted.',
+          cleanup.ok ? 'success' : 'error'
+        );
+      } else {
+        await removeProfilePhoto(uploadRes.url);
+      }
+    } catch (err) {
+      showToast(`Upload failed: ${err.message}`, 'error');
     } finally {
       setUploadingPhoto(false);
     }
@@ -78,14 +108,31 @@ export default function ProfileEditor() {
   };
 
   const handleRemovePhoto = async () => {
-    await removeMedia(PROFILE_IMAGE_KEY);
-    const updatedProfile = { ...data.profile, profileImageId: null };
-    updateSection('profile', updatedProfile);
-    setDraft((prev) => ({ ...prev, profileImageId: null }));
-    showToast('Profile image removed. Placeholder restored.', 'info');
+    if (!window.confirm('Remove the current profile photo?')) return;
+    const updatedProfile = {
+      ...data.profile,
+      profileImageUrl: '',
+      imageUrl: '',
+    };
+    const oldPhotoUrl = currentPhotoUrl;
+    const res = await updateSection('profile', updatedProfile);
+    if (res.ok) {
+      setDraft((prev) => ({ ...prev, profileImageUrl: '', imageUrl: '' }));
+      if (oldPhotoUrl) {
+        const removal = await removeProfilePhoto(oldPhotoUrl);
+        showToast(
+          removal.ok
+            ? 'Profile image removed. Monogram placeholder restored.'
+            : 'Profile image was removed from the portfolio, but its stored file could not be deleted.',
+          removal.ok ? 'info' : 'error'
+        );
+      } else {
+        showToast('Profile image removed. Monogram placeholder restored.', 'info');
+      }
+    }
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     const paragraphs = draft.aboutText
       .split(/\n\s*\n/)
@@ -93,25 +140,26 @@ export default function ProfileEditor() {
       .filter(Boolean);
 
     const nextProfile = {
+      ...data.profile,
       name: draft.name.trim() || 'Dasari Ramesh',
-      title: draft.title.trim() || 'Full Stack Developer',
+      title: draft.title.trim() || 'Computer Engineering Diploma Student',
       educationSummary: draft.educationSummary.trim(),
       location: draft.location.trim(),
       email: draft.email.trim(),
       phone: draft.phone.trim(),
       showPhone: Boolean(draft.showPhone),
-      githubUrl: sanitizeUrl(draft.githubUrl),
+      githubUrl: draft.githubUrl.trim(),
       githubUsername: draft.githubUsername.trim(),
       linkedinName: draft.linkedinName.trim(),
-      linkedinUrl: sanitizeUrl(draft.linkedinUrl),
+      linkedinUrl: draft.linkedinUrl.trim(),
       careerObjective: draft.careerObjective.trim(),
       aboutParagraphs: paragraphs.length > 0 ? paragraphs : data.profile.aboutParagraphs,
-      profileImageId: data.profile.profileImageId,
+      profileImageUrl: draft.profileImageUrl || '',
     };
 
-    const res = updateSection('profile', nextProfile);
+    const res = await updateSection('profile', nextProfile);
     if (res.ok) {
-      showToast('Profile & contact details saved.', 'success');
+      showToast('Profile & contact information saved.', 'success');
     } else {
       showToast(res.error || 'Could not save profile.', 'error');
     }
@@ -122,18 +170,18 @@ export default function ProfileEditor() {
       ...data.profile,
       aboutText: (data.profile.aboutParagraphs || []).join('\n\n'),
     });
-    showToast('Unsaved profile edits discarded.', 'info');
+    showToast('Unsaved edits reverted.', 'info');
   };
 
   return (
     <div>
-      {/* Profile Image Upload Card */}
+      {/* Durable Profile Image Section */}
       <div className="card admin-panel">
         <div className="admin-panel-head">
           <div>
-            <h2 className="admin-panel-title">Profile Image</h2>
+            <h2 className="admin-panel-title">Profile Photo</h2>
             <p style={{ margin: '4px 0 0', fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-              Upload a JPG, PNG, or WebP photo (max 10 MB). Images are compressed automatically and saved in IndexedDB.
+              Upload JPG, PNG, or WebP photo (max 3 MB). Stored durably in server object storage.
             </p>
           </div>
         </div>
@@ -141,9 +189,9 @@ export default function ProfileEditor() {
         <div className="avatar-preview-row">
           <div className="avatar-preview-thumb">
             {pendingPreviewUrl ? (
-              <img src={pendingPreviewUrl} alt="Pending profile preview" />
-            ) : savedAvatarUrl ? (
-              <img src={savedAvatarUrl} alt="Current profile" />
+              <img src={pendingPreviewUrl} alt="Pending upload preview" />
+            ) : currentPhotoUrl ? (
+              <img src={currentPhotoUrl} alt="Active profile" />
             ) : (
               <Camera size={28} color="var(--text-muted)" />
             )}
@@ -153,7 +201,7 @@ export default function ProfileEditor() {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
+              accept="image/jpeg,image/png,image/webp"
               onChange={handleSelectPhoto}
               style={{ display: 'none' }}
             />
@@ -161,7 +209,7 @@ export default function ProfileEditor() {
             {pendingPreviewUrl ? (
               <div>
                 <p style={{ margin: '0 0 10px', fontSize: '0.88rem', color: 'var(--accent-soft)' }}>
-                  Preview ready ({pendingFile?.name}). Click Save Photo to apply it to your portfolio.
+                  Selected: <strong>{pendingFile?.name}</strong>. Click Save Photo to upload to durable storage.
                 </p>
                 <div className="admin-action-row">
                   <button
@@ -171,7 +219,7 @@ export default function ProfileEditor() {
                     onClick={handleConfirmPhotoUpload}
                   >
                     <Check size={15} />
-                    <span>{uploadingPhoto ? 'Saving...' : 'Save Photo'}</span>
+                    <span>{uploadingPhoto ? 'Uploading to storage...' : 'Save Photo'}</span>
                   </button>
                   <button
                     type="button"
@@ -190,16 +238,16 @@ export default function ProfileEditor() {
                   onClick={() => fileInputRef.current?.click()}
                 >
                   <Upload size={15} />
-                  <span>{savedAvatarUrl ? 'Replace Photo' : 'Upload Photo'}</span>
+                  <span>{currentPhotoUrl ? 'Replace Photo' : 'Upload Photo'}</span>
                 </button>
-                {savedAvatarUrl && (
+                {currentPhotoUrl && (
                   <button
                     type="button"
                     className="btn btn-danger btn-sm"
                     onClick={handleRemovePhoto}
                   >
                     <Trash2 size={15} />
-                    <span>Remove &amp; Restore Placeholder</span>
+                    <span>Remove Photo</span>
                   </button>
                 )}
               </div>
@@ -208,10 +256,10 @@ export default function ProfileEditor() {
         </div>
       </div>
 
-      {/* Profile & Contact Form */}
+      {/* Profile & Contact Details Form */}
       <form onSubmit={handleSave} className="card admin-panel">
         <div className="admin-panel-head">
-          <h2 className="admin-panel-title">Personal &amp; Contact Information</h2>
+          <h2 className="admin-panel-title">Personal Details &amp; Contact</h2>
         </div>
 
         <div className="form-grid">
@@ -240,7 +288,7 @@ export default function ProfileEditor() {
 
           <div className="admin-two-col">
             <div className="field-group">
-              <label htmlFor="prof-edu" className="field-label">Hero Education Line</label>
+              <label htmlFor="prof-edu" className="field-label">Hero Education Summary</label>
               <input
                 id="prof-edu"
                 className="field-input"
@@ -249,7 +297,7 @@ export default function ProfileEditor() {
               />
             </div>
             <div className="field-group">
-              <label htmlFor="prof-loc" className="field-label">Location (City/State — avoid full street address)</label>
+              <label htmlFor="prof-loc" className="field-label">Location</label>
               <input
                 id="prof-loc"
                 className="field-input"
@@ -264,7 +312,7 @@ export default function ProfileEditor() {
             <textarea
               id="prof-objective"
               className="field-textarea"
-              style={{ minHeight: 82 }}
+              style={{ minHeight: 80 }}
               value={draft.careerObjective}
               onChange={(e) => setDraft({ ...draft, careerObjective: e.target.value })}
             />
@@ -272,12 +320,12 @@ export default function ProfileEditor() {
 
           <div className="field-group">
             <label htmlFor="prof-about" className="field-label">
-              About Me Paragraphs (separate paragraphs with a blank line)
+              About Me Paragraphs (separated by a blank line)
             </label>
             <textarea
               id="prof-about"
               className="field-textarea"
-              style={{ minHeight: 150 }}
+              style={{ minHeight: 140 }}
               value={draft.aboutText}
               onChange={(e) => setDraft({ ...draft, aboutText: e.target.value })}
             />
@@ -310,7 +358,7 @@ export default function ProfileEditor() {
             <div>
               <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>Display Phone Number Publicly</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                Turn off to hide your phone number in the Contact section.
+                Turn off to keep phone number private from public visitors.
               </div>
             </div>
             <button
@@ -332,13 +380,12 @@ export default function ProfileEditor() {
                 id="prof-github"
                 type="url"
                 className="field-input"
-                placeholder="https://github.com/chinna632007"
                 value={draft.githubUrl}
                 onChange={(e) => setDraft({ ...draft, githubUrl: e.target.value })}
               />
             </div>
             <div className="field-group">
-              <label htmlFor="prof-gh-user" className="field-label">GitHub Username Label</label>
+              <label htmlFor="prof-gh-user" className="field-label">GitHub Username</label>
               <input
                 id="prof-gh-user"
                 className="field-input"
@@ -359,12 +406,12 @@ export default function ProfileEditor() {
               />
             </div>
             <div className="field-group">
-              <label htmlFor="prof-li-url" className="field-label">LinkedIn Profile URL (optional)</label>
+              <label htmlFor="prof-li-url" className="field-label">LinkedIn Profile URL</label>
               <input
                 id="prof-li-url"
                 type="url"
                 className="field-input"
-                placeholder="https://www.linkedin.com/in/your-profile"
+                placeholder="https://www.linkedin.com/in/..."
                 value={draft.linkedinUrl}
                 onChange={(e) => setDraft({ ...draft, linkedinUrl: e.target.value })}
               />

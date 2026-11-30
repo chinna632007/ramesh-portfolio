@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   Award,
   Briefcase,
@@ -15,7 +15,6 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { isAdminAuthenticated, logoutAdmin } from '../services/auth';
 import { usePortfolio } from '../context/PortfolioContext';
 import DashboardOverview from '../admin/DashboardOverview';
 import ProfileEditor from '../admin/ProfileEditor';
@@ -36,24 +35,29 @@ const TABS = [
   { id: 'education', label: 'Education', icon: GraduationCap },
   { id: 'certifications', label: 'Certifications', icon: Award },
   { id: 'resume', label: 'Resume PDF', icon: FileText },
-  { id: 'settings', label: 'Settings & Backup', icon: Settings },
+  { id: 'settings', label: 'Settings & Database', icon: Settings },
 ];
 
 export default function AdminDashboard() {
-  const navigate = useNavigate();
-  const { data, showToast } = usePortfolio();
+  const { data, adminUser, authChecked, handleLogout } = usePortfolio();
   const [activeTab, setActiveTab] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  if (!isAdminAuthenticated()) {
-    return <Navigate to="/admin/login" replace />;
+  // Wait until server auth check has finished to avoid flash
+  if (!authChecked) {
+    return (
+      <div className="admin-login-shell">
+        <div style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}>
+          Verifying owner session...
+        </div>
+      </div>
+    );
   }
 
-  const handleLogout = () => {
-    logoutAdmin();
-    showToast('Logged out of customization dashboard.', 'info');
-    navigate('/admin/login', { replace: true });
-  };
+  // If server verification returned unauthenticated, redirect to discreet login
+  if (!adminUser) {
+    return <Navigate to="/admin/login" replace />;
+  }
 
   const handleSelectTab = (tabId) => {
     setActiveTab(tabId);
@@ -75,7 +79,7 @@ export default function AdminDashboard() {
           {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
         </button>
         <strong style={{ fontFamily: 'var(--font-mono)', fontSize: '0.92rem' }}>
-          {data.settings.logoText || 'RAMESH.DEV'} · Admin
+          {data.settings.logoText || 'RAMESH.DEV'} · Owner Dashboard
         </strong>
         <button type="button" className="btn btn-ghost btn-sm" onClick={handleLogout}>
           <LogOut size={15} />
@@ -91,7 +95,7 @@ export default function AdminDashboard() {
               <span>{data.settings.logoText || 'RAMESH.DEV'}</span>
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-              Private Customization Dashboard
+              Owner-Only Portfolio Manager
             </div>
           </div>
 
@@ -124,7 +128,7 @@ export default function AdminDashboard() {
               onClick={handleLogout}
             >
               <LogOut size={15} />
-              <span>Logout</span>
+              <span>Sign Out</span>
             </button>
           </div>
         </aside>
@@ -137,18 +141,18 @@ export default function AdminDashboard() {
                 {activeMeta.label}
               </h1>
               <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                Customize your portfolio content locally with LocalStorage &amp; IndexedDB.
+                Managing live portfolio content backed by serverless storage and database persistence.
               </p>
             </div>
 
             <div className="admin-action-row">
               <Link to="/" className="btn btn-secondary btn-sm">
                 <ExternalLink size={15} />
-                <span>Public Portfolio</span>
+                <span>Public Site</span>
               </Link>
               <button type="button" className="btn btn-ghost btn-sm" onClick={handleLogout}>
                 <LogOut size={15} />
-                <span>Logout</span>
+                <span>Sign Out ({adminUser.username})</span>
               </button>
             </div>
           </div>

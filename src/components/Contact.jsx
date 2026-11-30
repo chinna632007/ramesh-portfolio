@@ -1,13 +1,16 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Check,
   Copy,
+  ExternalLink,
   Github,
   Linkedin,
   Mail,
   MapPin,
   Phone,
   Send,
+  Sparkles,
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import Reveal from './Reveal';
@@ -17,12 +20,6 @@ export default function Contact() {
   const { profile } = data;
 
   const [copied, setCopied] = useState(false);
-  const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
 
   const handleCopyEmail = async () => {
     if (!profile.email) return;
@@ -34,26 +31,6 @@ export default function Contact() {
     } catch {
       showToast('Could not copy automatically. Please copy the email manually.', 'error');
     }
-  };
-
-  const handleMailtoSubmit = (e) => {
-    e.preventDefault();
-    if (!profile.email) {
-      showToast('No recipient email is configured.', 'error');
-      return;
-    }
-    const subject = encodeURIComponent(
-      formState.subject.trim() || `Portfolio Inquiry from ${formState.name.trim() || 'Visitor'}`
-    );
-    const bodyLines = [
-      `Name: ${formState.name.trim() || 'Not provided'}`,
-      `Reply Email: ${formState.email.trim() || 'Not provided'}`,
-      '',
-      formState.message.trim(),
-    ];
-    const body = encodeURIComponent(bodyLines.join('\n'));
-    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
-    showToast('Opening your email app with a pre-filled message.', 'info');
   };
 
   return (
@@ -69,208 +46,167 @@ export default function Contact() {
           </div>
         </Reveal>
 
-        <div className="contact-grid">
-          <Reveal delay={0.05}>
-            <div className="contact-info-list">
-              <div className="card card-interactive contact-item">
-                <div className="contact-item-left">
-                  <div className="fact-icon" aria-hidden="true">
-                    <Mail size={19} />
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="fact-label">Email</div>
-                    <a href={`mailto:${profile.email}`} className="contact-value">
-                      {profile.email}
-                    </a>
-                  </div>
+        {/* Clean Symmetrical Contact Cards Grid with Moving Animations */}
+        <div className="contact-cards-grid">
+          {/* Card 1: Official Email */}
+          <Reveal delay={0.06}>
+            <motion.div
+              className="card card-interactive contact-card-box"
+              whileHover={{ y: -4, scale: 1.01 }}
+              transition={{ duration: 0.22 }}
+            >
+              <div className="contact-card-top">
+                <div className="fact-icon contact-icon-highlight" aria-hidden="true">
+                  <Mail size={22} />
                 </div>
+                <span className="badge badge-accent">Primary Contact</span>
+              </div>
+              <div className="contact-card-body">
+                <div className="fact-label">Official Email</div>
+                <div className="contact-card-val">{profile.email || 'dasariramesh372007@gmail.com'}</div>
+              </div>
+              <div className="contact-card-actions">
+                <a
+                  href={`mailto:${profile.email || 'dasariramesh372007@gmail.com'}`}
+                  className="btn btn-primary btn-sm"
+                >
+                  <Send size={14} />
+                  <span>Send Email</span>
+                </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
                   className="btn btn-secondary btn-sm"
                   aria-label="Copy email address"
                 >
-                  {copied ? <Check size={15} /> : <Copy size={15} />}
+                  {copied ? <Check size={14} /> : <Copy size={14} />}
                   <span>{copied ? 'Copied' : 'Copy'}</span>
                 </button>
               </div>
-
-              {profile.showPhone && profile.phone && (
-                <div className="card card-interactive contact-item">
-                  <div className="contact-item-left">
-                    <div className="fact-icon" aria-hidden="true">
-                      <Phone size={19} />
-                    </div>
-                    <div>
-                      <div className="fact-label">Phone</div>
-                      <a
-                        href={`tel:${profile.phone.replace(/\s+/g, '')}`}
-                        className="contact-value"
-                      >
-                        {profile.phone}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {profile.githubUrl && (
-                <div className="card card-interactive contact-item">
-                  <div className="contact-item-left">
-                    <div className="fact-icon" aria-hidden="true">
-                      <Github size={19} />
-                    </div>
-                    <div>
-                      <div className="fact-label">GitHub</div>
-                      <a
-                        href={profile.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="contact-value"
-                      >
-                        github.com/{profile.githubUsername || 'chinna632007'}
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="card card-interactive contact-item">
-                <div className="contact-item-left">
-                  <div className="fact-icon" aria-hidden="true">
-                    <Linkedin size={19} />
-                  </div>
-                  <div>
-                    <div className="fact-label">LinkedIn</div>
-                    {profile.linkedinUrl ? (
-                      <a
-                        href={profile.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="contact-value"
-                      >
-                        {profile.linkedinName || profile.name}
-                      </a>
-                    ) : (
-                      <span className="contact-value">
-                        {profile.linkedinName || profile.name}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {profile.location && (
-                <div className="card card-interactive contact-item">
-                  <div className="contact-item-left">
-                    <div className="fact-icon" aria-hidden="true">
-                      <MapPin size={19} />
-                    </div>
-                    <div>
-                      <div className="fact-label">Location</div>
-                      <span className="contact-value">{profile.location}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+            </motion.div>
           </Reveal>
 
-          <Reveal delay={0.12}>
-            <div className="card contact-form-card">
-              <h3
-                style={{
-                  margin: '0 0 6px',
-                  fontFamily: 'var(--font-display)',
-                  fontSize: '1.2rem',
-                }}
+          {/* Card 2: Contact Phone */}
+          {profile.phone && (
+            <Reveal delay={0.12}>
+              <motion.div
+                className="card card-interactive contact-card-box"
+                whileHover={{ y: -4, scale: 1.01 }}
+                transition={{ duration: 0.22 }}
               >
-                Draft an Email Message
-              </h3>
-              <p style={{ margin: '0 0 20px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-                Fill out the form below to open a pre-composed email in your default mail client.
-              </p>
-
-              <form onSubmit={handleMailtoSubmit} className="form-grid">
-                <div className="admin-two-col">
-                  <div className="field-group">
-                    <label htmlFor="contact-name" className="field-label">
-                      Your Name
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      className="field-input"
-                      placeholder="Recruiter or colleague name"
-                      value={formState.name}
-                      onChange={(e) =>
-                        setFormState((prev) => ({ ...prev, name: e.target.value }))
-                      }
-                    />
+                <div className="contact-card-top">
+                  <div className="fact-icon contact-icon-highlight" aria-hidden="true">
+                    <Phone size={22} />
                   </div>
-                  <div className="field-group">
-                    <label htmlFor="contact-email" className="field-label">
-                      Your Email
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      className="field-input"
-                      placeholder="you@company.com"
-                      value={formState.email}
-                      onChange={(e) =>
-                        setFormState((prev) => ({ ...prev, email: e.target.value }))
-                      }
-                    />
+                  <span className="badge badge-muted">Direct Line</span>
+                </div>
+                <div className="contact-card-body">
+                  <div className="fact-label">Phone &amp; WhatsApp</div>
+                  <div className="contact-card-val">{profile.phone}</div>
+                </div>
+                <div className="contact-card-actions">
+                  <a
+                    href={`tel:${profile.phone.replace(/\s+/g, '')}`}
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <Phone size={14} />
+                    <span>Call Directly</span>
+                  </a>
+                </div>
+              </motion.div>
+            </Reveal>
+          )}
+
+          {/* Card 3: GitHub */}
+          {profile.githubUrl && (
+            <Reveal delay={0.18}>
+              <motion.div
+                className="card card-interactive contact-card-box"
+                whileHover={{ y: -4, scale: 1.01 }}
+                transition={{ duration: 0.22 }}
+              >
+                <div className="contact-card-top">
+                  <div className="fact-icon contact-icon-highlight" aria-hidden="true">
+                    <Github size={22} />
                   </div>
+                  <span className="badge badge-accent">Code Repos</span>
                 </div>
-
-                <div className="field-group">
-                  <label htmlFor="contact-subject" className="field-label">
-                    Subject
-                  </label>
-                  <input
-                    id="contact-subject"
-                    type="text"
-                    required
-                    className="field-input"
-                    placeholder="Web Developer Opportunity / Project Discussion"
-                    value={formState.subject}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, subject: e.target.value }))
-                    }
-                  />
+                <div className="contact-card-body">
+                  <div className="fact-label">GitHub Profile</div>
+                  <div className="contact-card-val">github.com/{profile.githubUsername || 'chinna632007'}</div>
                 </div>
-
-                <div className="field-group">
-                  <label htmlFor="contact-message" className="field-label">
-                    Message
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    required
-                    className="field-textarea"
-                    placeholder="Write your message here..."
-                    value={formState.message}
-                    onChange={(e) =>
-                      setFormState((prev) => ({ ...prev, message: e.target.value }))
-                    }
-                  />
+                <div className="contact-card-actions">
+                  <a
+                    href={profile.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-secondary btn-sm"
+                  >
+                    <ExternalLink size={14} />
+                    <span>Visit Profile</span>
+                  </a>
                 </div>
+              </motion.div>
+            </Reveal>
+          )}
 
-                <div className="form-honesty-note">
-                  Frontend-only contact form: clicking the button below launches your email client via{' '}
-                  <code style={{ fontFamily: 'var(--font-mono)' }}>mailto:</code> rather than transmitting data to a backend server. You can also copy the email address directly.
+          {/* Card 4: LinkedIn */}
+          <Reveal delay={0.24}>
+            <motion.div
+              className="card card-interactive contact-card-box"
+              whileHover={{ y: -4, scale: 1.01 }}
+              transition={{ duration: 0.22 }}
+            >
+              <div className="contact-card-top">
+                <div className="fact-icon contact-icon-highlight" aria-hidden="true">
+                  <Linkedin size={22} />
                 </div>
+                <span className="badge badge-muted">Network</span>
+              </div>
+              <div className="contact-card-body">
+                <div className="fact-label">LinkedIn Connection</div>
+                <div className="contact-card-val">{profile.linkedinName || 'Dasari Ramesh'}</div>
+              </div>
+              <div className="contact-card-actions">
+                <a
+                  href={profile.linkedinUrl || 'https://www.linkedin.com/in/chinna632007'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary btn-sm"
+                >
+                  <ExternalLink size={14} />
+                  <span>Connect</span>
+                </a>
+              </div>
+            </motion.div>
+          </Reveal>
 
-                <button type="submit" className="btn btn-primary">
-                  <Send size={16} />
-                  <span>Open Email Draft</span>
-                </button>
-              </form>
-            </div>
+          {/* Card 5: Residential & Academic Location */}
+          <Reveal delay={0.3}>
+            <motion.div
+              className="card card-interactive contact-card-box"
+              whileHover={{ y: -4, scale: 1.01 }}
+              transition={{ duration: 0.22 }}
+            >
+              <div className="contact-card-top">
+                <div className="fact-icon contact-icon-highlight" aria-hidden="true">
+                  <MapPin size={22} />
+                </div>
+                <span className="badge badge-muted">Location</span>
+              </div>
+              <div className="contact-card-body">
+                <div className="fact-label">Permanent Residence &amp; Institution</div>
+                <div className="contact-card-val">{profile.fullAddress || profile.location || 'Jami, Vizianagaram, AP – 535250'}</div>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                  College: Andhra Polytechnic, Kakinada
+                </div>
+              </div>
+              <div className="contact-card-actions">
+                <span className="badge badge-accent" style={{ fontSize: '0.74rem' }}>
+                  Andhra Pradesh, India
+                </span>
+              </div>
+            </motion.div>
           </Reveal>
         </div>
       </div>

@@ -69,7 +69,7 @@ export default function Resume() {
                     <span style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
                       {resumeInfo.available
                         ? `${resumeInfo.fileName}${resumeInfo.size ? ` · ${formatFileSize(resumeInfo.size)}` : ''}`
-                        : 'No PDF uploaded in this browser yet'}
+                        : 'No public PDF configured'}
                     </span>
                   </div>
                 </div>
@@ -79,7 +79,7 @@ export default function Resume() {
                     ? 'Custom PDF Ready'
                     : resumeInfo.source === 'default'
                       ? 'Default PDF Ready'
-                      : 'Pending Upload'}
+                      : 'No PDF Configured'}
                 </span>
               </div>
 
@@ -139,11 +139,7 @@ export default function Resume() {
                       color: 'var(--text-secondary)',
                     }}
                   >
-                    To avoid altering or fabricating your original resume, no placeholder PDF is generated automatically. Upload your original PDF resume via the private dashboard, or place it at{' '}
-                    <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-soft)' }}>
-                      public/default-resume.pdf
-                    </code>{' '}
-                    before deploying.
+                    No placeholder PDF is generated. Upload a public-safe PDF through the owner dashboard after configuring durable object storage.
                   </p>
                 </div>
               )}

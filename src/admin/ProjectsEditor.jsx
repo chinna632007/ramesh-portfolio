@@ -11,8 +11,8 @@ import {
   Upload,
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { compressImageFile, validateImageFile } from '../services/imageUtils';
-import { sanitizeUrl } from '../services/storage';
+import { uploadProfilePhoto, removeProfilePhoto } from '../services/api';
+import { validateImageFile } from '../services/imageUtils';
 
 function emptyProject() {
   return {
@@ -20,11 +20,11 @@ function emptyProject() {
     title: '',
     subtitle: '',
     featured: false,
+    published: true,
     shortDescription: '',
     highlights: [],
     technologies: [],
     imageUrl: '/images/project-polling.svg',
-    imageId: null,
     liveDemoUrl: '',
     frontendRepoUrl: '',
     backendRepoUrl: '',
@@ -35,9 +35,10 @@ function emptyProject() {
 }
 
 export default function ProjectsEditor() {
-  const { data, mediaMap, updateSection, uploadMedia, removeMedia, showToast } = usePortfolio();
+  const { data, updateSection, showToast } = usePortfolio();
   const [projects, setProjects] = useState(() => data.projects || []);
   const [editingIndex, setEditingIndex] = useState(0);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
     setProjects(data.projects || []);
@@ -80,10 +81,9 @@ export default function ProjectsEditor() {
     setEditingIndex(projects.length);
   };
 
-  const handleDeleteProject = async (index) => {
-    const target = projects[index];
-    if (target?.imageId) {
-      await removeMedia(target.imageId);
+  const handleDeleteProject = (index) => {
+    if (!window.confirm(`Delete "${projects[index]?.title || 'this project'}"? Save Changes to publish this deletion.`)) {
+      return;
     }
     const next = projects.filter((_, idx) => idx !== index);
     setProjects(next);
@@ -94,50 +94,81 @@ export default function ProjectsEditor() {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file || !current) return;
+
     const check = validateImageFile(file);
     if (!check.valid) {
       showToast(check.error, 'error');
       return;
     }
+
+    setUploadingImage(true);
     try {
-      const compressed = await compressImageFile(file, { maxDimension: 1400, quality: 0.84 });
-      const mediaId = `project-img-${current.id}`;
-      await uploadMedia(mediaId, compressed, {
-        name: file.name,
-        type: compressed.type || file.type,
+      const reader = new FileReader();
+      const base64Promise = new Promise((resolve, reject) => {
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
       });
-      updateCurrent('imageId', mediaId);
-      showToast('Project screenshot uploaded. Click Save Changes to persist project data.', 'success');
-    } catch {
-      showToast('Failed to upload project screenshot.', 'error');
+      reader.readAsDataURL(file);
+      const base64Data = await base64Promise;
+
+      const uploadRes = await uploadProfilePhoto({
+        imageBase64: base64Data,
+        mimeType: file.type,
+        filename: `project-${current.id}-${file.name}`,
+      });
+
+      if (!uploadRes.ok) {
+        showToast(uploadRes.error || 'Failed to upload screenshot.', 'error');
+        return;
+      }
+
+      updateCurrent('imageUrl', uploadRes.url);
+      showToast('Project screenshot uploaded to durable storage.', 'success');
+    } catch (err) {
+      showToast(`Upload failed: ${err.message}`, 'error');
+    } finally {
+      setUploadingImage(false);
     }
   };
 
   const handleRemoveScreenshot = async () => {
-    if (!current?.imageId) return;
-    await removeMedia(current.imageId);
-    updateCurrent('imageId', null);
-    showToast('Custom screenshot removed. Reverted to default preview.', 'info');
+    if (!current?.imageUrl) return;
+    updateCurrent('imageUrl', '/images/project-polling.svg');
+    showToast('Screenshot removal staged. Save Changes to apply it.', 'info');
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    const previousImageUrls = new Set(
+      (data.projects || []).map((project) => project.imageUrl).filter(Boolean)
+    );
     const cleaned = projects.map((p) => ({
       ...p,
       title: p.title.trim() || 'Untitled Project',
-      subtitle: p.subtitle.trim(),
-      shortDescription: p.shortDescription.trim(),
+      subtitle: (p.subtitle || '').trim(),
+      shortDescription: (p.shortDescription || '').trim(),
       highlights: (p.highlights || []).map((h) => h.trim()).filter(Boolean),
       technologies: (p.technologies || []).map((t) => t.trim()).filter(Boolean),
-      liveDemoUrl: sanitizeUrl(p.liveDemoUrl),
-      frontendRepoUrl: sanitizeUrl(p.frontendRepoUrl),
-      backendRepoUrl: sanitizeUrl(p.backendRepoUrl),
-      repoUrl: sanitizeUrl(p.repoUrl),
-      extraRepoUrl: sanitizeUrl(p.extraRepoUrl),
+      liveDemoUrl: (p.liveDemoUrl || '').trim(),
+      frontendRepoUrl: (p.frontendRepoUrl || '').trim(),
+      backendRepoUrl: (p.backendRepoUrl || '').trim(),
+      repoUrl: (p.repoUrl || '').trim(),
+      extraRepoUrl: (p.extraRepoUrl || '').trim(),
     }));
 
-    const res = updateSection('projects', cleaned);
+    const res = await updateSection('projects', cleaned);
     if (res.ok) {
-      showToast('Projects saved successfully.', 'success');
+      const nextImageUrls = new Set(cleaned.map((project) => project.imageUrl).filter(Boolean));
+      const cleanupResults = await Promise.all(
+        [...previousImageUrls]
+          .filter((url) => !nextImageUrls.has(url))
+          .map((url) => removeProfilePhoto(url))
+      );
+      showToast(
+        cleanupResults.every((result) => result.ok)
+          ? 'Projects saved to database successfully.'
+          : 'Projects saved, but one or more old image files could not be deleted.',
+        cleanupResults.every((result) => result.ok) ? 'success' : 'error'
+      );
     } else {
       showToast(res.error || 'Could not save projects.', 'error');
     }
@@ -149,19 +180,15 @@ export default function ProjectsEditor() {
     showToast('Unsaved project edits discarded.', 'info');
   };
 
-  const activePreviewUrl = current
-    ? (current.imageId && mediaMap[current.imageId]?.url) || current.imageUrl
-    : null;
-
   return (
     <div>
       {/* Project Order & Selection List */}
       <div className="card admin-panel">
         <div className="admin-panel-head">
           <div>
-            <h2 className="admin-panel-title">Projects &amp; Display Order ({projects.length})</h2>
+            <h2 className="admin-panel-title">Projects &amp; Order ({projects.length})</h2>
             <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Select a project below to edit, reorder with arrows, or mark one as Featured.
+              Select a project to edit details, reorder with arrows, or toggle the Featured badge.
             </p>
           </div>
           <button type="button" className="btn btn-primary btn-sm" onClick={handleAddProject}>
@@ -197,6 +224,7 @@ export default function ProjectsEditor() {
                     {index + 1}. {proj.title || 'Untitled Project'}
                   </strong>
                   {proj.featured && <span className="badge badge-accent">Featured</span>}
+                  {proj.published === false && <span className="badge badge-muted">Unpublished</span>}
                 </div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 2 }}>
                   {(proj.technologies || []).slice(0, 5).join(' · ') || 'No technologies added yet'}
@@ -204,6 +232,20 @@ export default function ProjectsEditor() {
               </button>
 
               <div className="admin-action-row">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  aria-label={proj.published === false ? `Publish ${proj.title}` : `Unpublish ${proj.title}`}
+                  onClick={() =>
+                    setProjects((prev) =>
+                      prev.map((item, idx) =>
+                        idx === index ? { ...item, published: item.published === false } : item
+                      )
+                    )
+                  }
+                >
+                  {proj.published === false ? 'Publish' : 'Unpublish'}
+                </button>
                 <button
                   type="button"
                   className={`btn btn-sm ${proj.featured ? 'btn-primary' : 'btn-ghost'}`}
@@ -266,9 +308,9 @@ export default function ProjectsEditor() {
                   flexShrink: 0,
                 }}
               >
-                {activePreviewUrl ? (
+                {current.imageUrl ? (
                   <img
-                    src={activePreviewUrl}
+                    src={current.imageUrl}
                     alt={current.title}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
@@ -290,27 +332,28 @@ export default function ProjectsEditor() {
               <div style={{ flex: 1, minWidth: 220 }}>
                 <div style={{ fontWeight: 600, marginBottom: 6 }}>Project Screenshot</div>
                 <p style={{ margin: '0 0 12px', fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
-                  Upload a real screenshot (JPG/PNG/WebP). Stored locally in IndexedDB with automatic compression.
+                  Upload a real screenshot (JPG/PNG/WebP, max 3 MB). Stored in durable object storage.
                 </p>
                 <div className="admin-action-row">
                   <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
                     <Upload size={15} />
-                    <span>Upload Screenshot</span>
+                    <span>{uploadingImage ? 'Uploading...' : 'Upload Screenshot'}</span>
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      accept="image/jpeg,image/png,image/webp"
                       onChange={handleScreenshotUpload}
+                      disabled={uploadingImage}
                       style={{ display: 'none' }}
                     />
                   </label>
-                  {current.imageId && (
+                  {current.imageUrl && current.imageUrl !== '/images/project-polling.svg' && (
                     <button
                       type="button"
                       className="btn btn-danger btn-sm"
                       onClick={handleRemoveScreenshot}
                     >
                       <Trash2 size={15} />
-                      <span>Remove Custom Image</span>
+                      <span>Remove Screenshot</span>
                     </button>
                   )}
                 </div>
@@ -352,12 +395,7 @@ export default function ProjectsEditor() {
                 className="field-textarea"
                 style={{ minHeight: 120 }}
                 value={(current.highlights || []).join('\n')}
-                onChange={(e) =>
-                  updateCurrent(
-                    'highlights',
-                    e.target.value.split('\n')
-                  )
-                }
+                onChange={(e) => updateCurrent('highlights', e.target.value.split('\n'))}
               />
             </div>
 
@@ -424,7 +462,7 @@ export default function ProjectsEditor() {
 
             <div className="admin-two-col">
               <div className="field-group">
-                <label className="field-label">Additional / Related Repository URL</label>
+                <label className="field-label">Additional Repository URL</label>
                 <input
                   type="url"
                   className="field-input"
@@ -434,7 +472,7 @@ export default function ProjectsEditor() {
                 />
               </div>
               <div className="field-group">
-                <label className="field-label">Additional Repository Button Label</label>
+                <label className="field-label">Additional Repository Label</label>
                 <input
                   className="field-input"
                   placeholder="Earlier Full-Stack Repo"

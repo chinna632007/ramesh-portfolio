@@ -1,12 +1,10 @@
 import { defaultPortfolioData, PORTFOLIO_SCHEMA_VERSION } from '../data/defaultPortfolioData.js';
 
-export const STORAGE_KEY = 'ramesh_portfolio_data_v1';
-
 export function sanitizeUrl(url) {
   if (!url || typeof url !== 'string') return '';
   const trimmed = url.trim();
   if (!trimmed) return '';
-  if (trimmed.startsWith('/')) return trimmed;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:') {
@@ -62,41 +60,6 @@ function mergeWithDefaults(parsed) {
   };
 }
 
-export function loadPortfolioData() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return cloneDefaults();
-    const parsed = JSON.parse(raw);
-    return mergeWithDefaults(parsed);
-  } catch {
-    return cloneDefaults();
-  }
-}
-
-export function savePortfolioData(data) {
-  try {
-    const normalized = mergeWithDefaults(data);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-    return { ok: true, data: normalized };
-  } catch (err) {
-    return {
-      ok: false,
-      error:
-        err?.name === 'QuotaExceededError'
-          ? 'Browser LocalStorage quota exceeded. Large images/PDFs are stored in IndexedDB automatically.'
-          : 'Failed to save portfolio data to browser storage.',
-    };
-  }
-}
-
-export function clearStoredPortfolioData() {
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Ignore storage removal errors
-  }
-}
-
 export function validatePortfolioImport(rawJson) {
   let parsed;
   try {
@@ -130,6 +93,7 @@ export function validatePortfolioImport(rawJson) {
     title: String(p.title || 'Untitled Project').trim(),
     subtitle: String(p.subtitle || '').trim(),
     featured: Boolean(p.featured),
+    published: p.published !== false,
     shortDescription: String(p.shortDescription || '').trim(),
     highlights: Array.isArray(p.highlights)
       ? p.highlights.map((h) => String(h).trim()).filter(Boolean)
@@ -155,6 +119,7 @@ export function validatePortfolioImport(rawJson) {
       s.proficiency === null || s.proficiency === '' || s.proficiency === undefined
         ? null
         : Math.min(100, Math.max(0, Number(s.proficiency) || 0)),
+    published: s.published !== false,
   })).filter((s) => s.name);
 
   return { valid: true, data: sanitized };
@@ -164,7 +129,7 @@ export function downloadPortfolioJson(data) {
   const exportPayload = {
     ...data,
     exportedAt: new Date().toISOString(),
-    note: 'Text and structured portfolio data backup. Uploaded binary files (images/PDFs) remain stored locally in browser IndexedDB.',
+    note: 'Text and structured portfolio backup. Uploaded assets stay in the configured object storage and are not embedded.',
   };
   const blob = new Blob([JSON.stringify(exportPayload, null, 2)], {
     type: 'application/json',

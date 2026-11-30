@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  Database,
   Download,
-  KeyRound,
+  HardDrive,
+  Info,
+  Lock,
+  Palette,
   RotateCcw,
   Save,
+  ShieldCheck,
+  Sparkles,
   Upload,
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
-import { changePasscode } from '../services/auth';
 import { downloadPortfolioJson, validatePortfolioImport } from '../services/storage';
+import { defaultPortfolioData } from '../data/defaultPortfolioData';
+import { THEME_LIST } from '../data/themePresets';
 
 const SECTION_LABELS = [
   { key: 'about', label: 'About Me' },
@@ -23,13 +30,12 @@ const SECTION_LABELS = [
 ];
 
 export default function SettingsEditor({ onNavigate }) {
-  const { data, updateSection, updateFullData, resetToDefaults, showToast } = usePortfolio();
+  const { data, systemStatus, updateSection, updateFullData, showToast } = usePortfolio();
   const [draft, setDraft] = useState(() => ({
     ...data.settings,
     typingText: (data.settings.typingTitles || []).join('\n'),
   }));
 
-  const [passForm, setPassForm] = useState({ current: '', next: '', confirm: '' });
   const [confirmReset, setConfirmReset] = useState(false);
   const importInputRef = useRef(null);
 
@@ -50,7 +56,7 @@ export default function SettingsEditor({ onNavigate }) {
     }));
   };
 
-  const handleSaveSettings = (e) => {
+  const handleSaveSettings = async (e) => {
     e.preventDefault();
     const typingTitles = draft.typingText
       .split('\n')
@@ -58,18 +64,20 @@ export default function SettingsEditor({ onNavigate }) {
       .filter(Boolean);
 
     const nextSettings = {
-      siteTitle: draft.siteTitle.trim() || 'RAMESH.DEV | Dasari Ramesh — Full Stack Developer',
+      siteTitle: draft.siteTitle.trim() || 'RAMESH.DEV | Dasari Ramesh — Software Developer',
       logoText: draft.logoText.trim() || 'RAMESH.DEV',
       heroBadge: draft.heroBadge.trim(),
       heroGreeting: draft.heroGreeting.trim() || "Hi, I'm",
       heroIntro: draft.heroIntro.trim(),
-      typingTitles: typingTitles.length > 0 ? typingTitles : ['Full Stack Developer'],
+      typingTitles: typingTitles.length > 0 ? typingTitles : ['Aspiring Software Developer'],
+      accentColor: draft.accentColor || 'violet',
+      enableParticles: draft.enableParticles !== false,
       sectionVisibility: draft.sectionVisibility,
     };
 
-    const res = updateSection('settings', nextSettings);
+    const res = await updateSection('settings', nextSettings);
     if (res.ok) {
-      showToast('Website settings saved.', 'success');
+      showToast('Website settings saved to database.', 'success');
     } else {
       showToast(res.error || 'Could not save settings.', 'error');
     }
@@ -99,40 +107,23 @@ export default function SettingsEditor({ onNavigate }) {
         showToast(validation.error, 'error');
         return;
       }
-      const res = updateFullData(validation.data);
+      const res = await updateFullData(validation.data);
       if (res.ok) {
-        showToast('Portfolio backup imported and applied successfully.', 'success');
+        showToast('Portfolio backup imported and persisted to database.', 'success');
       } else {
         showToast(res.error || 'Could not save imported data.', 'error');
       }
     } catch {
-      showToast('Failed to read the selected JSON file.', 'error');
+      showToast('Failed to parse backup JSON file.', 'error');
     }
   };
 
   const handleRestoreDefaults = async () => {
-    await resetToDefaults({ clearMedia: true });
+    const fresh = JSON.parse(JSON.stringify(defaultPortfolioData));
+    const res = await updateFullData(fresh);
+    if (!res.ok) return;
     setConfirmReset(false);
-    showToast('Portfolio restored to default resume data.', 'info');
-  };
-
-  const handleChangePasscode = async (e) => {
-    e.preventDefault();
-    if (passForm.next.trim().length < 4) {
-      showToast('New passcode must be at least 4 characters.', 'error');
-      return;
-    }
-    if (passForm.next !== passForm.confirm) {
-      showToast('New passcode and confirmation do not match.', 'error');
-      return;
-    }
-    const res = await changePasscode(passForm.current, passForm.next);
-    if (res.ok) {
-      setPassForm({ current: '', next: '', confirm: '' });
-      showToast('Local dashboard passcode updated.', 'success');
-    } else {
-      showToast(res.error || 'Could not update passcode.', 'error');
-    }
+    showToast('Portfolio restored to the resume-based defaults.', 'info');
   };
 
   return (
@@ -140,21 +131,21 @@ export default function SettingsEditor({ onNavigate }) {
       {/* Website Identity & Hero Settings */}
       <form onSubmit={handleSaveSettings} className="card admin-panel">
         <div className="admin-panel-head">
-          <h2 className="admin-panel-title">Website Identity, Hero &amp; Section Visibility</h2>
+          <h2 className="admin-panel-title">Website Identity, Hero &amp; Visibility</h2>
           <div className="admin-action-row">
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => onNavigate('profile')}
             >
-              Change Profile Image
+              Edit Profile Photo
             </button>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() => onNavigate('projects')}
             >
-              Change Project Order
+              Reorder Projects
             </button>
           </div>
         </div>
@@ -192,7 +183,7 @@ export default function SettingsEditor({ onNavigate }) {
               />
             </div>
             <div className="field-group">
-              <label htmlFor="set-badge" className="field-label">Hero Status Badge (leave blank to hide)</label>
+              <label htmlFor="set-badge" className="field-label">Hero Status Badge</label>
               <input
                 id="set-badge"
                 className="field-input"
@@ -203,11 +194,11 @@ export default function SettingsEditor({ onNavigate }) {
           </div>
 
           <div className="field-group">
-            <label htmlFor="set-intro" className="field-label">Hero Short Introduction</label>
+            <label htmlFor="set-intro" className="field-label">Hero Introduction</label>
             <textarea
               id="set-intro"
               className="field-textarea"
-              style={{ minHeight: 82 }}
+              style={{ minHeight: 80 }}
               value={draft.heroIntro}
               onChange={(e) => setDraft({ ...draft, heroIntro: e.target.value })}
             />
@@ -215,15 +206,83 @@ export default function SettingsEditor({ onNavigate }) {
 
           <div className="field-group">
             <label htmlFor="set-typing" className="field-label">
-              Animated Typing Titles (one title per line)
+              Animated Typing Titles (one per line)
             </label>
             <textarea
               id="set-typing"
               className="field-textarea"
-              style={{ minHeight: 100 }}
+              style={{ minHeight: 96 }}
               value={draft.typingText}
               onChange={(e) => setDraft({ ...draft, typingText: e.target.value })}
             />
+          </div>
+
+          {/* Theme & Motion Customization Options */}
+          <div className="field-group">
+            <div className="field-label" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
+              <Palette size={16} color="var(--accent-light)" />
+              <span>Default Theme Accent Color</span>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 10 }}>
+              {THEME_LIST.map((theme) => {
+                const isSelected = (draft.accentColor || 'violet') === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    onClick={() => setDraft({ ...draft, accentColor: theme.id })}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '9px 12px',
+                      borderRadius: 'var(--radius-md)',
+                      background: isSelected ? 'var(--accent-bg)' : 'var(--bg-elevated)',
+                      border: `1.5px solid ${isSelected ? 'var(--accent)' : 'var(--border-subtle)'}`,
+                      color: isSelected ? 'var(--text-primary)' : 'var(--text-secondary)',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                      transition: 'all 0.15s ease',
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: 14,
+                        height: 14,
+                        borderRadius: '50%',
+                        backgroundColor: theme.accent,
+                        boxShadow: isSelected ? `0 0 10px ${theme.accent}` : 'none',
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ fontSize: '0.86rem', fontWeight: isSelected ? 600 : 400 }}>{theme.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="field-group">
+            <div className="field-label" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+              <Sparkles size={16} color="var(--accent-light)" />
+              <span>Background Particle Motion</span>
+            </div>
+            <div className="toggle-row" style={{ background: 'var(--bg-elevated)', padding: '12px 16px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)' }}>
+              <div>
+                <span style={{ fontSize: '0.9rem', fontWeight: 500, display: 'block' }}>Enable Floating Constellation Canvas</span>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Interactive 2D drifting particles connected by glowing lines</span>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={draft.enableParticles !== false}
+                data-checked={draft.enableParticles !== false ? 'true' : 'false'}
+                className="toggle-switch"
+                onClick={() => setDraft({ ...draft, enableParticles: draft.enableParticles === false })}
+              >
+                <span className="toggle-knob" />
+              </button>
+            </div>
           </div>
 
           <div>
@@ -260,18 +319,70 @@ export default function SettingsEditor({ onNavigate }) {
           </button>
           <button type="submit" className="btn btn-primary">
             <Save size={16} />
-            <span>Save Changes</span>
+            <span>Save Settings</span>
           </button>
         </div>
       </form>
 
-      {/* Export / Import / Restore Defaults */}
+      {/* Database & Vercel Environment Configuration Status */}
+      <div className="card admin-panel">
+        <div className="admin-panel-head">
+          <div>
+            <h2 className="admin-panel-title">Production Persistence &amp; Environment Setup</h2>
+            <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+              Environment variable requirements for Vercel deployment.
+            </p>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="admin-alert admin-alert-info">
+            <Database size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+            <div>
+              <strong>MongoDB Atlas Database (<code>MONGODB_URI</code>):</strong>
+              <div style={{ marginTop: 4, fontSize: '0.84rem' }}>
+                {systemStatus?.dbConnected ? (
+                  <span style={{ color: 'var(--success)' }}>Connected and storing portfolio documents in MongoDB.</span>
+                ) : (
+                  <span>Using seed content only; edits cannot be saved until <code>MONGODB_URI</code> is configured in the server environment.</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="admin-alert admin-alert-info">
+            <HardDrive size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+            <div>
+              <strong>Vercel Blob Durable Storage (<code>BLOB_READ_WRITE_TOKEN</code>):</strong>
+              <div style={{ marginTop: 4, fontSize: '0.84rem' }}>
+                {systemStatus?.blobConfigured ? (
+                  <span style={{ color: 'var(--success)' }}>Vercel Blob token configured for edge CDN image delivery.</span>
+                ) : (
+                  <span>Vercel Blob token not detected. Uploads are disabled until a Blob store is connected and <code>BLOB_READ_WRITE_TOKEN</code> is configured.</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="admin-alert admin-alert-info">
+            <ShieldCheck size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+            <div>
+              <strong>Owner Security (<code>SESSION_SECRET</code> &amp; <code>OWNER_PASSWORD_HASH</code>):</strong>
+              <div style={{ marginTop: 4, fontSize: '0.84rem' }}>
+                Session cookies are signed with HMAC-SHA256 and verified strictly on the server. Never commit your secrets to Git.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Backup, Import & Restore Defaults */}
       <div className="card admin-panel">
         <div className="admin-panel-head">
           <div>
             <h2 className="admin-panel-title">Backup, Import &amp; Restore Defaults</h2>
             <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Export your text &amp; structured portfolio data as JSON, import a validated backup, or reset everything back to defaults.
+              Export JSON backup, import verified JSON data, or reset to initial defaults.
             </p>
           </div>
         </div>
@@ -329,63 +440,6 @@ export default function SettingsEditor({ onNavigate }) {
           )}
         </div>
       </div>
-
-      {/* Change Local Dashboard Passcode */}
-      <form onSubmit={handleChangePasscode} className="card admin-panel">
-        <div className="admin-panel-head">
-          <div>
-            <h2 className="admin-panel-title">Change Local Dashboard Passcode</h2>
-            <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-              Stored as a SHA-256 hash in this browser&apos;s LocalStorage (personal convenience only, not server-side security).
-            </p>
-          </div>
-        </div>
-
-        <div className="admin-two-col" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-          <div className="field-group">
-            <label htmlFor="pass-cur" className="field-label">Current Passcode</label>
-            <input
-              id="pass-cur"
-              type="password"
-              required
-              className="field-input"
-              value={passForm.current}
-              onChange={(e) => setPassForm({ ...passForm, current: e.target.value })}
-            />
-          </div>
-          <div className="field-group">
-            <label htmlFor="pass-new" className="field-label">New Passcode</label>
-            <input
-              id="pass-new"
-              type="password"
-              required
-              minLength={4}
-              className="field-input"
-              value={passForm.next}
-              onChange={(e) => setPassForm({ ...passForm, next: e.target.value })}
-            />
-          </div>
-          <div className="field-group">
-            <label htmlFor="pass-conf" className="field-label">Confirm New Passcode</label>
-            <input
-              id="pass-conf"
-              type="password"
-              required
-              minLength={4}
-              className="field-input"
-              value={passForm.confirm}
-              onChange={(e) => setPassForm({ ...passForm, confirm: e.target.value })}
-            />
-          </div>
-        </div>
-
-        <div className="admin-save-bar" style={{ justifyContent: 'flex-end' }}>
-          <button type="submit" className="btn btn-secondary">
-            <KeyRound size={16} />
-            <span>Update Local Passcode</span>
-          </button>
-        </div>
-      </form>
     </div>
   );
 }

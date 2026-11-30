@@ -1,6 +1,16 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Code2, Database, Layout, Server, Users, Wrench } from 'lucide-react';
+import {
+  Code2,
+  Database,
+  Layout,
+  Plus,
+  Server,
+  Trash2,
+  Users,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
 import { SKILL_CATEGORIES } from '../data/defaultPortfolioData';
 import Reveal from './Reveal';
@@ -15,7 +25,11 @@ const CATEGORY_ICONS = {
 };
 
 export default function Skills() {
-  const { data } = usePortfolio();
+  const { data, isEditMode, previewMode, updatePortfolioData } = usePortfolio();
+  const isEditing = isEditMode && !previewMode;
+
+  const [newSkillCat, setNewSkillCat] = useState(null);
+  const [newSkillName, setNewSkillName] = useState('');
 
   const groupedSkills = useMemo(() => {
     const groups = new Map();
@@ -29,6 +43,29 @@ export default function Skills() {
 
     return Array.from(groups.entries()).filter(([, items]) => items.length > 0);
   }, [data.skills]);
+
+  const handleAddSkill = (category) => {
+    if (!newSkillName.trim()) return;
+    const newSkill = {
+      id: `skill-${Date.now()}`,
+      name: newSkillName.trim(),
+      category,
+      proficiency: null,
+    };
+    updatePortfolioData((prev) => ({
+      ...prev,
+      skills: [...(prev.skills || []), newSkill],
+    }));
+    setNewSkillName('');
+    setNewSkillCat(null);
+  };
+
+  const handleRemoveSkill = (skillId) => {
+    updatePortfolioData((prev) => ({
+      ...prev,
+      skills: (prev.skills || []).filter((s) => s.id !== skillId),
+    }));
+  };
 
   return (
     <section id="skills" className="section">
@@ -48,7 +85,7 @@ export default function Skills() {
             const Icon = CATEGORY_ICONS[category] || Code2;
             return (
               <Reveal key={category} delay={idx * 0.05}>
-                <div className="card card-interactive skill-category-card" style={{ height: '100%' }}>
+                <div className={`card card-interactive skill-category-card ${isEditing ? 'editing-card' : ''}`} style={{ height: '100%' }}>
                   <div className="skill-cat-head">
                     <div className="skill-cat-icon" aria-hidden="true">
                       <Icon size={20} />
@@ -69,7 +106,12 @@ export default function Skills() {
                         skill.proficiency !== '';
 
                       return (
-                        <div key={skill.id} className="skill-chip">
+                        <motion.div
+                          key={skill.id}
+                          className="skill-chip"
+                          whileHover={{ scale: 1.04, y: -2 }}
+                          transition={{ type: 'spring', stiffness: 350, damping: 20 }}
+                        >
                           <div className="skill-chip-top">
                             <span>{skill.name}</span>
                             {hasProficiency && (
@@ -83,6 +125,16 @@ export default function Skills() {
                                 {skill.proficiency}%
                               </span>
                             )}
+                            {isEditing && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveSkill(skill.id)}
+                                className="btn-chip-delete"
+                                title={`Delete ${skill.name}`}
+                              >
+                                <X size={12} />
+                              </button>
+                            )}
                           </div>
                           {hasProficiency && (
                             <div className="skill-prof-bar" aria-label={`${skill.name} proficiency ${skill.proficiency}%`}>
@@ -95,10 +147,61 @@ export default function Skills() {
                               />
                             </div>
                           )}
-                        </div>
+                        </motion.div>
                       );
                     })}
                   </div>
+
+                  {/* Inline Add Skill in Edit Mode */}
+                  {isEditing && (
+                    <div style={{ marginTop: 14, paddingTop: 10, borderTop: '1px solid var(--border-subtle)' }}>
+                      {newSkillCat === category ? (
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <input
+                            type="text"
+                            className="inline-input"
+                            placeholder="Skill name"
+                            value={newSkillName}
+                            onChange={(e) => setNewSkillName(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') handleAddSkill(category);
+                            }}
+                            autoFocus
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleAddSkill(category)}
+                            className="btn btn-primary btn-sm"
+                          >
+                            Add
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNewSkillCat(null);
+                              setNewSkillName('');
+                            }}
+                            className="btn btn-ghost btn-sm"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNewSkillCat(category);
+                            setNewSkillName('');
+                          }}
+                          className="btn btn-ghost btn-sm"
+                          style={{ width: '100%', justifyContent: 'center' }}
+                        >
+                          <Plus size={13} />
+                          <span>Add Skill to {category}</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </Reveal>
             );
