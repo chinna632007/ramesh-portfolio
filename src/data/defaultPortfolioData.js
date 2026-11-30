@@ -3,7 +3,7 @@ export const PORTFOLIO_SCHEMA_VERSION = 1;
 export const defaultPortfolioData = {
   schemaVersion: PORTFOLIO_SCHEMA_VERSION,
   settings: {
-    siteTitle: 'RAMESH.DEV | Dasari Ramesh — Software Developer',
+    siteTitle: 'Dasari Ramesh — Software Developer',
     logoText: 'Dasari Ramesh',
     heroBadge: 'Open to Software Engineering & Web Development Opportunities',
     heroGreeting: "Hi, I'm",
@@ -156,6 +156,28 @@ export const defaultPortfolioData = {
       frontendRepoUrl: '',
       backendRepoUrl: '',
       repoUrl: 'https://github.com/chinna632007/tourism',
+      extraRepoUrl: '',
+      extraRepoLabel: '',
+    },
+    {
+      id: 'proj-career',
+      title: 'AI Career Recommendation System',
+      subtitle: 'Frontend AI-powered career guidance web application',
+      featured: false,
+      shortDescription:
+        'A frontend-only web application that generates personalized career recommendations—including government and private job roles, salary insights, required skills, certifications, and a learning roadmap—based on a user’s skills and education.',
+      highlights: [
+        'Multi-step user onboarding flow collecting name, age, and education with localStorage persistence.',
+        'Generates structured recommendations for government jobs, private jobs, career paths, required skills, certificates, and learning roadmaps.',
+        'Interactive collapsible result sections with one-click copy and copy-all support.',
+      ],
+      technologies: ['HTML', 'CSS', 'JavaScript', 'AI API', 'localStorage'],
+      imageUrl: '/images/career.png',
+      imageId: null,
+      liveDemoUrl: '',
+      frontendRepoUrl: 'https://github.com/chinna632007/career-recommendations',
+      backendRepoUrl: '',
+      repoUrl: '',
       extraRepoUrl: '',
       extraRepoLabel: '',
     },

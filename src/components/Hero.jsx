@@ -396,32 +396,34 @@ export default function Hero() {
                       </div>
                     )}
 
-                    {/* Photo Upload Trigger Overlay */}
-                    <div className={`avatar-hover-overlay ${isEditing ? 'always-visible' : ''}`}>
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        disabled={uploading}
-                        className="btn-upload-pill"
-                        title="Upload/change profile photo"
-                      >
-                        <Camera size={13} />
-                        <span>{uploading ? '...' : 'Photo'}</span>
-                      </button>
-
-                      {profileImageUrl && (
+                    {/* Photo Upload & Delete Overlay — Only visible in Edit Mode */}
+                    {isEditing && (
+                      <div className="avatar-hover-overlay always-visible">
                         <button
                           type="button"
-                          onClick={handleRemovePhoto}
+                          onClick={() => fileInputRef.current?.click()}
                           disabled={uploading}
-                          className="btn btn-ghost btn-sm"
-                          style={{ color: 'var(--danger)', padding: 4 }}
-                          title="Restore default placeholder"
+                          className="btn-upload-pill"
+                          title="Upload/change profile photo"
                         >
-                          <Trash2 size={13} />
+                          <Camera size={13} />
+                          <span>{uploading ? '...' : 'Photo'}</span>
                         </button>
-                      )}
-                    </div>
+
+                        {profileImageUrl && (
+                          <button
+                            type="button"
+                            onClick={handleRemovePhoto}
+                            disabled={uploading}
+                            className="btn btn-ghost btn-sm"
+                            style={{ color: 'var(--danger)', padding: 4 }}
+                            title="Restore default placeholder"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

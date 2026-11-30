@@ -184,7 +184,6 @@ button {
 
 .section-header {
   margin-bottom: 24px;
-  max-width: 720px;
 }
 
 .section-eyebrow {
@@ -202,16 +201,18 @@ button {
 
 .section-title {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-size: clamp(0.88rem, 2.45vw, 2.2rem);
   font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.2;
+  white-space: nowrap;
   margin: 0 0 8px;
   color: var(--text-primary);
 }
 
 .section-subtitle {
   margin: 0;
+  max-width: 720px;
   color: var(--text-secondary);
   font-size: 0.96rem;
   line-height: 1.55;
@@ -551,8 +552,8 @@ button {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
-  gap: 48px;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
   align-items: center;
 }
 
@@ -579,10 +580,11 @@ button {
 
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 5vw, 3.6rem);
+  font-size: clamp(1.35rem, 3.2vw, 2.7rem);
   font-weight: 800;
-  line-height: 1.12;
+  line-height: 1.15;
   letter-spacing: -0.03em;
+  white-space: nowrap;
   margin: 0 0 14px;
 }
 
@@ -686,6 +688,7 @@ button {
   justify-content: center;
   align-items: center;
   position: relative;
+  padding-left: 36px;
 }
 
 .profile-frame-wrapper {
@@ -793,8 +796,8 @@ button {
 
 .profile-avatar-orbit-stage {
   position: relative;
-  width: 336px;
-  height: 336px;
+  width: 376px;
+  height: 376px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -846,8 +849,8 @@ button {
 
 .profile-avatar-ring {
   position: relative;
-  width: 280px;
-  height: 280px;
+  width: 316px;
+  height: 316px;
   border-radius: 50%;
   padding: 5px;
   box-shadow: 0 0 42px var(--accent-bg);
@@ -1939,6 +1942,7 @@ button {
 
   .hero-visual {
     order: -1;
+    padding-left: 0;
   }
 
   .profile-frame {
@@ -2678,12 +2682,12 @@ button {
 
 @media (max-width: 580px) {
   .profile-avatar-orbit-stage {
-    width: 276px;
-    height: 276px;
+    width: 290px;
+    height: 290px;
   }
   .profile-avatar-ring {
-    width: 228px;
-    height: 228px;
+    width: 240px;
+    height: 240px;
   }
   .floating-hero-badge {
     padding: 7px 11px;
