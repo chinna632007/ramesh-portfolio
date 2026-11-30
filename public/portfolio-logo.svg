@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#090914"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#accentGrad)" stroke-opacity="0.65" stroke-width="2.5"/>
+  <!-- Briefcase / Portfolio frame -->
+  <path d="M24 19V16C24 14.3431 25.3431 13 27 13H37C38.6569 13 40 14.3431 40 16V19" stroke="url(#accentGrad)" stroke-width="3" stroke-linecap="round"/>
+  <rect x="13" y="19" width="38" height="30" rx="7" fill="#111127" stroke="url(#accentGrad)" stroke-width="3"/>
+  <!-- Code chevrons </> inside portfolio -->
+  <path d="M25 29L20 34L25 39" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 29L44 34L39 39" stroke="#f8fafc" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 27L30 41" stroke="url(#accentGrad)" stroke-width="2.8" stroke-linecap="round"/>
+</svg>
