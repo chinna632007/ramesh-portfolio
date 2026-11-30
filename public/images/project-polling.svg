@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b0b14"/>
+      <stop offset="100%" stop-color="#141127"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="960" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.18"/>
+      <stop offset="50%" stop-color="#a78bfa" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <circle cx="820" cy="90" r="180" fill="#8b5cf6" fill-opacity="0.10"/>
+  <circle cx="140" cy="480" r="160" fill="#6366f1" fill-opacity="0.08"/>
+
+  <!-- Window Frame -->
+  <rect x="44" y="36" width="872" height="468" rx="16" fill="#10101c" stroke="#2a2744" stroke-width="1.5"/>
+  <rect x="44" y="36" width="872" height="44" rx="16" fill="#151526"/>
+  <rect x="44" y="64" width="872" height="16" fill="#151526"/>
+  <line x1="44" y1="80" x2="916" y2="80" stroke="#262340" stroke-width="1"/>
+  <circle cx="72" cy="58" r="5" fill="#ef4444" fill-opacity="0.7"/>
+  <circle cx="90" cy="58" r="5" fill="#f59e0b" fill-opacity="0.7"/>
+  <circle cx="108" cy="58" r="5" fill="#10b981" fill-opacity="0.7"/>
+  <rect x="330" y="47" width="300" height="22" rx="6" fill="#0c0c16" stroke="#262340"/>
+  <text x="480" y="62" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">election-portal / randomization-workflow</text>
+
+  <!-- Sidebar -->
+  <rect x="44" y="80" width="188" height="424" fill="#0d0d18"/>
+  <line x1="232" y1="80" x2="232" y2="504" stroke="#23203b" stroke-width="1"/>
+  <rect x="64" y="102" width="148" height="34" rx="8" fill="url(#accent)" fill-opacity="0.18" stroke="#8b5cf6" stroke-opacity="0.45"/>
+  <text x="80" y="123" fill="#e2e8f0" font-family="sans-serif" font-weight="600" font-size="12">Phase 1 · Pool Select</text>
+  <rect x="64" y="148" width="148" height="32" rx="8" fill="#151526"/>
+  <text x="80" y="168" fill="#94a3b8" font-family="sans-serif" font-size="12">Phase 2 · Party Form</text>
+  <rect x="64" y="190" width="148" height="32" rx="8" fill="#151526"/>
+  <text x="80" y="210" fill="#94a3b8" font-family="sans-serif" font-size="12">Phase 3 · Booth Map</text>
+  <rect x="64" y="232" width="148" height="32" rx="8" fill="#151526"/>
+  <text x="80" y="252" fill="#94a3b8" font-family="sans-serif" font-size="12">Excel Import / Export</text>
+  <rect x="64" y="274" width="148" height="32" rx="8" fill="#151526"/>
+  <text x="80" y="294" fill="#94a3b8" font-family="sans-serif" font-size="12">Training &amp; Orders</text>
+  <rect x="64" y="316" width="148" height="32" rx="8" fill="#151526"/>
+  <text x="80" y="336" fill="#94a3b8" font-family="sans-serif" font-size="12">SMS / WhatsApp Logs</text>
+
+  <!-- Main Header -->
+  <text x="260" y="120" fill="#f8fafc" font-family="sans-serif" font-weight="700" font-size="19">Smart Polling Booth Allocation Engine</text>
+  <text x="260" y="142" fill="#94a3b8" font-family="sans-serif" font-size="12">3-Stage Randomization · Residential Locality Exclusion · JWT &amp; CAPTCHA Protected</text>
+
+  <!-- Status Pill -->
+  <rect x="748" y="102" width="142" height="28" rx="14" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.45"/>
+  <circle cx="766" cy="116" r="4" fill="#10b981"/>
+  <text x="778" y="120" fill="#6ee7b7" font-family="sans-serif" font-weight="600" font-size="11">Zero Own-Mandal</text>
+
+  <!-- 3 Stage Cards -->
+  <rect x="260" y="168" width="198" height="108" rx="12" fill="#151528" stroke="#2d294d"/>
+  <text x="278" y="194" fill="#a78bfa" font-family="monospace" font-size="11">STAGE 01</text>
+  <text x="278" y="218" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="14">Eligible Pool Filter</text>
+  <text x="278" y="240" fill="#94a3b8" font-family="sans-serif" font-size="11">Excel proforma intake &amp;</text>
+  <text x="278" y="256" fill="#94a3b8" font-family="sans-serif" font-size="11">exemption validation</text>
+
+  <rect x="476" y="168" width="198" height="108" rx="12" fill="#17142e" stroke="#8b5cf6" stroke-opacity="0.6"/>
+  <text x="494" y="194" fill="#c4b5fd" font-family="monospace" font-size="11">STAGE 02</text>
+  <text x="494" y="218" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="14">Party Formation</text>
+  <text x="494" y="240" fill="#94a3b8" font-family="sans-serif" font-size="11">PO + Polling Officers +</text>
+  <text x="494" y="256" fill="#94a3b8" font-family="sans-serif" font-size="11">Micro Observer mixing</text>
+
+  <rect x="692" y="168" width="198" height="108" rx="12" fill="#151528" stroke="#2d294d"/>
+  <text x="710" y="194" fill="#a78bfa" font-family="monospace" font-size="11">STAGE 03</text>
+  <text x="710" y="218" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="14">Station Mapping</text>
+  <text x="710" y="240" fill="#94a3b8" font-family="sans-serif" font-size="11">Confidential booth lock</text>
+  <text x="710" y="256" fill="#94a3b8" font-family="sans-serif" font-size="11">&amp; DOCX/ZIP orders</text>
+
+  <!-- Allocation Matrix Table -->
+  <rect x="260" y="296" width="630" height="184" rx="12" fill="#131322" stroke="#262340"/>
+  <rect x="260" y="296" width="630" height="36" rx="12" fill="#19192e"/>
+  <text x="280" y="318" fill="#cbd5e1" font-family="monospace" font-size="11">TEAM CODE</text>
+  <text x="405" y="318" fill="#cbd5e1" font-family="monospace" font-size="11">HOME LOCALITY</text>
+  <text x="565" y="318" fill="#cbd5e1" font-family="monospace" font-size="11">ASSIGNED MANDAL</text>
+  <text x="755" y="318" fill="#cbd5e1" font-family="monospace" font-size="11">RULE CHECK</text>
+
+  <line x1="276" y1="368" x2="874" y2="368" stroke="#221f38"/>
+  <text x="280" y="356" fill="#f8fafc" font-family="monospace" font-size="12">KKD-P014</text>
+  <text x="405" y="356" fill="#94a3b8" font-family="sans-serif" font-size="12">Samalkot Mandal</text>
+  <text x="565" y="356" fill="#e2e8f0" font-family="sans-serif" font-size="12">Peddapuram Urban</text>
+  <rect x="755" y="341" width="94" height="20" rx="10" fill="#8b5cf6" fill-opacity="0.18"/>
+  <text x="802" y="355" text-anchor="middle" fill="#c4b5fd" font-family="sans-serif" font-size="10.5">Verified Safe</text>
+
+  <line x1="276" y1="406" x2="874" y2="406" stroke="#221f38"/>
+  <text x="280" y="394" fill="#f8fafc" font-family="monospace" font-size="12">KKD-P015</text>
+  <text x="405" y="394" fill="#94a3b8" font-family="sans-serif" font-size="12">Kakinada Rural</text>
+  <text x="565" y="394" fill="#e2e8f0" font-family="sans-serif" font-size="12">Pithapuram South</text>
+  <rect x="755" y="379" width="94" height="20" rx="10" fill="#8b5cf6" fill-opacity="0.18"/>
+  <text x="802" y="393" text-anchor="middle" fill="#c4b5fd" font-family="sans-serif" font-size="10.5">Verified Safe</text>
+
+  <text x="280" y="432" fill="#f8fafc" font-family="monospace" font-size="12">KKD-P016</text>
+  <text x="405" y="432" fill="#94a3b8" font-family="sans-serif" font-size="12">Tuni Division</text>
+  <text x="565" y="432" fill="#e2e8f0" font-family="sans-serif" font-size="12">Jaggampeta West</text>
+  <rect x="755" y="417" width="94" height="20" rx="10" fill="#8b5cf6" fill-opacity="0.18"/>
+  <text x="802" y="431" text-anchor="middle" fill="#c4b5fd" font-family="sans-serif" font-size="10.5">Verified Safe</text>
+
+  <text x="280" y="464" fill="#64748b" font-family="monospace" font-size="10.5">MERN Stack · Express 5 · MongoDB · SheetJS (xlsx) · JWT + Session Auth</text>
+</svg>

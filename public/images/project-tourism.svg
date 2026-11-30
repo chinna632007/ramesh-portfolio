@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bgt" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a12"/>
+      <stop offset="100%" stop-color="#131628"/>
+    </linearGradient>
+    <linearGradient id="heroCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#312e81" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bgt)"/>
+  <circle cx="800" cy="110" r="180" fill="#8b5cf6" fill-opacity="0.1"/>
+  <circle cx="150" cy="460" r="160" fill="#10b981" fill-opacity="0.07"/>
+
+  <rect x="44" y="36" width="872" height="468" rx="16" fill="#0f111d" stroke="#262845" stroke-width="1.5"/>
+  <rect x="44" y="36" width="872" height="44" rx="16" fill="#151728"/>
+  <rect x="44" y="64" width="872" height="16" fill="#151728"/>
+  <line x1="44" y1="80" x2="916" y2="80" stroke="#242742"/>
+  <circle cx="72" cy="58" r="5" fill="#ef4444" fill-opacity="0.7"/>
+  <circle cx="90" cy="58" r="5" fill="#f59e0b" fill-opacity="0.7"/>
+  <circle cx="108" cy="58" r="5" fill="#10b981" fill-opacity="0.7"/>
+  <rect x="330" y="47" width="300" height="22" rx="6" fill="#0b0d17" stroke="#242742"/>
+  <text x="480" y="62" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">east-godavari-tourism / explore</text>
+
+  <!-- Site Navbar Preview -->
+  <text x="76" y="114" fill="#f8fafc" font-family="serif" font-weight="700" font-size="17">East Godavari Tourism</text>
+  <text x="445" y="114" fill="#cbd5e1" font-family="sans-serif" font-size="11.5">Destinations</text>
+  <text x="545" y="114" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Experiences</text>
+  <text x="645" y="114" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Events</text>
+  <text x="715" y="114" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Plan Trip</text>
+  <text x="795" y="114" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Gallery</text>
+
+  <!-- Hero Banner -->
+  <rect x="74" y="136" width="812" height="150" rx="14" fill="url(#heroCard)" stroke="#4c1d95" stroke-opacity="0.5"/>
+  <text x="104" y="176" fill="#c4b5fd" font-family="monospace" font-size="11">MULTI-PAGE REACT PORTAL · REACT ROUTER &amp; CAROUSELS</text>
+  <text x="104" y="212" fill="#f8fafc" font-family="serif" font-weight="700" font-size="26">Discover Heritage, Rivers &amp; Hills</text>
+  <text x="104" y="238" fill="#cbd5e1" font-family="sans-serif" font-size="12.5">Interactive guides for destinations, festivals, local cuisine, tour services &amp; travel planning.</text>
+  <rect x="104" y="252" width="128" height="22" rx="11" fill="#8b5cf6" fill-opacity="0.3" stroke="#a78bfa" stroke-opacity="0.5"/>
+  <text x="168" y="266" text-anchor="middle" fill="#f5f3ff" font-family="sans-serif" font-size="10.5">20+ Route Views</text>
+
+  <!-- Destination Cards -->
+  <rect x="74" y="306" width="256" height="172" rx="12" fill="#14172a" stroke="#282b4a"/>
+  <rect x="90" y="322" width="224" height="74" rx="8" fill="#1e1b4b"/>
+  <path d="M90 384 L145 344 L195 376 L248 338 L314 384 L314 396 L90 396 Z" fill="#6366f1" fill-opacity="0.35"/>
+  <text x="92" y="422" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="14">Papi Hills &amp; Godavari</text>
+  <text x="92" y="444" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Scenic river cruises &amp; eco trails</text>
+  <text x="92" y="464" fill="#a78bfa" font-family="monospace" font-size="10.5">/destinations/papi-hills</text>
+
+  <rect x="352" y="306" width="256" height="172" rx="12" fill="#14172a" stroke="#282b4a"/>
+  <rect x="368" y="322" width="224" height="74" rx="8" fill="#172554"/>
+  <path d="M368 388 Q430 342 480 374 T592 362 L592 396 L368 396 Z" fill="#38bdf8" fill-opacity="0.3"/>
+  <text x="370" y="422" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="14">Amruthadhara &amp; Coringa</text>
+  <text x="370" y="444" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Waterfalls, mangroves &amp; wildlife</text>
+  <text x="370" y="464" fill="#a78bfa" font-family="monospace" font-size="10.5">/experiences/eco-tourism</text>
+
+  <rect x="630" y="306" width="256" height="172" rx="12" fill="#14172a" stroke="#282b4a"/>
+  <rect x="646" y="322" width="224" height="74" rx="8" fill="#1e1b3a"/>
+  <circle cx="758" cy="358" r="22" fill="#a78bfa" fill-opacity="0.28"/>
+  <text x="648" y="422" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="14">Heritage &amp; Plan Trip</text>
+  <text x="648" y="444" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Korukonda Fort, guide &amp; services</text>
+  <text x="648" y="464" fill="#a78bfa" font-family="monospace" font-size="10.5">/plan-trip · /tour-guide</text>
+</svg>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bgv" x1="0" y1="0" x2="960" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090a12"/>
+      <stop offset="100%" stop-color="#141126"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bgv)"/>
+  <circle cx="160" cy="110" r="160" fill="#8b5cf6" fill-opacity="0.1"/>
+  <circle cx="840" cy="450" r="170" fill="#38bdf8" fill-opacity="0.07"/>
+
+  <rect x="44" y="36" width="872" height="468" rx="16" fill="#0f101c" stroke="#282644" stroke-width="1.5"/>
+  <rect x="44" y="36" width="872" height="44" rx="16" fill="#151628"/>
+  <rect x="44" y="64" width="872" height="16" fill="#151628"/>
+  <line x1="44" y1="80" x2="916" y2="80" stroke="#252340"/>
+  <circle cx="72" cy="58" r="5" fill="#ef4444" fill-opacity="0.7"/>
+  <circle cx="90" cy="58" r="5" fill="#f59e0b" fill-opacity="0.7"/>
+  <circle cx="108" cy="58" r="5" fill="#10b981" fill-opacity="0.7"/>
+  <rect x="315" y="47" width="330" height="22" rx="6" fill="#0b0c16" stroke="#262340"/>
+  <text x="480" y="62" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="11">vault-frontend-ten-nu.vercel.app</text>
+
+  <!-- Sidebar -->
+  <rect x="44" y="80" width="190" height="424" fill="#0c0d17"/>
+  <line x1="234" y1="80" x2="234" y2="504" stroke="#23213c"/>
+  <text x="68" y="118" fill="#f8fafc" font-family="sans-serif" font-weight="800" font-size="16">DocuVault</text>
+  <rect x="64" y="142" width="150" height="34" rx="8" fill="#8b5cf6" fill-opacity="0.18" stroke="#8b5cf6" stroke-opacity="0.45"/>
+  <text x="82" y="163" fill="#ede9fe" font-family="sans-serif" font-weight="600" font-size="12">My Wallet</text>
+  <text x="82" y="204" fill="#94a3b8" font-family="sans-serif" font-size="12">All Documents</text>
+  <text x="82" y="240" fill="#94a3b8" font-family="sans-serif" font-size="12">Upload Files</text>
+  <text x="82" y="276" fill="#94a3b8" font-family="sans-serif" font-size="12">Favourites</text>
+  <text x="82" y="312" fill="#94a3b8" font-family="sans-serif" font-size="12">Trash (30-day)</text>
+
+  <!-- Storage Meter in Sidebar -->
+  <rect x="64" y="396" width="150" height="84" rx="10" fill="#141526" stroke="#262442"/>
+  <text x="78" y="420" fill="#cbd5e1" font-family="sans-serif" font-weight="600" font-size="11.5">Cloud Quota</text>
+  <text x="78" y="438" fill="#94a3b8" font-family="monospace" font-size="10.5">10 GB Per Account</text>
+  <rect x="78" y="452" width="122" height="8" rx="4" fill="#0b0c16"/>
+  <rect x="78" y="452" width="52" height="8" rx="4" fill="url(#bar)"/>
+
+  <!-- Main Content -->
+  <text x="266" y="122" fill="#f8fafc" font-family="sans-serif" font-weight="700" font-size="19">Digital Document Wallet</text>
+  <text x="266" y="144" fill="#94a3b8" font-family="sans-serif" font-size="12">JWT Auth · Multer File Storage · In-App Viewer · Favorites &amp; Auto-Cleaning Trash</text>
+
+  <!-- Upload Dropzone -->
+  <rect x="266" y="168" width="618" height="96" rx="12" fill="#141528" stroke="#8b5cf6" stroke-opacity="0.45" stroke-dasharray="6 6"/>
+  <text x="575" y="210" text-anchor="middle" fill="#e2e8f0" font-family="sans-serif" font-weight="600" font-size="14">Upload &amp; Organize Personal Documents</text>
+  <text x="575" y="232" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="12">PDF, Certificates, Identity Cards &amp; Academic Records via Multer REST API</text>
+
+  <!-- Document Cards -->
+  <rect x="266" y="286" width="194" height="192" rx="12" fill="#141526" stroke="#272544"/>
+  <rect x="284" y="304" width="44" height="44" rx="10" fill="#8b5cf6" fill-opacity="0.18"/>
+  <text x="306" y="331" text-anchor="middle" fill="#c4b5fd" font-family="monospace" font-weight="700" font-size="12">PDF</text>
+  <text x="284" y="376" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="13.5">Academic Records</text>
+  <text x="284" y="398" fill="#94a3b8" font-family="sans-serif" font-size="11.5">View · Download · Star</text>
+  <rect x="284" y="432" width="158" height="28" rx="6" fill="#1c1c34"/>
+  <text x="363" y="450" text-anchor="middle" fill="#c4b5fd" font-family="sans-serif" font-size="11">Open Document Viewer</text>
+
+  <rect x="478" y="286" width="194" height="192" rx="12" fill="#141526" stroke="#272544"/>
+  <rect x="496" y="304" width="44" height="44" rx="10" fill="#38bdf8" fill-opacity="0.16"/>
+  <text x="518" y="331" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-weight="700" font-size="12">ID</text>
+  <text x="496" y="376" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="13.5">Identity &amp; Wallet</text>
+  <text x="496" y="398" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Protected JWT Routes</text>
+  <rect x="496" y="432" width="158" height="28" rx="6" fill="#1c1c34"/>
+  <text x="575" y="450" text-anchor="middle" fill="#7dd3fc" font-family="sans-serif" font-size="11">Download History Log</text>
+
+  <rect x="690" y="286" width="194" height="192" rx="12" fill="#141526" stroke="#272544"/>
+  <rect x="708" y="304" width="44" height="44" rx="10" fill="#10b981" fill-opacity="0.16"/>
+  <text x="730" y="331" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-weight="700" font-size="12">BIN</text>
+  <text x="708" y="376" fill="#f8fafc" font-family="sans-serif" font-weight="600" font-size="13.5">Soft-Delete Trash</text>
+  <text x="708" y="398" fill="#94a3b8" font-family="sans-serif" font-size="11.5">Restore or Auto-Purge</text>
+  <rect x="708" y="432" width="158" height="28" rx="6" fill="#1c1c34"/>
+  <text x="787" y="450" text-anchor="middle" fill="#6ee7b7" font-family="sans-serif" font-size="11">30-Day Recovery</text>
+</svg>
